@@ -1168,6 +1168,26 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
 .lg-about{margin-left:auto;color:#d5e3f5;font-weight:700;font-size:13.5px;text-decoration:none;padding:12px 0}
 .lg-about:hover{color:#fff;text-decoration:underline}
 @media(max-width:760px){#auth-gate .lg-wrap{max-width:none;grid-template-rows:auto 1fr;align-content:stretch}#auth-gate .lg-form{justify-content:flex-start}#auth-gate .lg-brand{padding:20px 22px}#auth-gate .lg-form{padding:26px 22px 32px}}
+
+/* ===== ux22 OneDrive ===== */
+.od-bar{display:flex;gap:8px;margin:0 0 10px}
+.od-bar input{flex:1;min-width:0}
+.od-crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;margin:0 0 8px;color:var(--ink-soft)}
+.od-crumbs button{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:6px 4px}
+.od-list{border:1px solid var(--line);border-radius:12px;max-height:min(52vh,420px);overflow:auto;background:var(--paper-raised,#fff)}
+.od-it{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;color:var(--ink);min-height:48px}
+.od-it:first-child{border-top:0}
+.od-it:hover{background:var(--paper,#F4F6FA)}
+.od-it.sel{background:#EAF0FF}
+.od-it .od-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px}
+.od-it .od-m{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+.od-it .od-k{width:20px;height:20px;border-radius:6px;border:2px solid #B6C1CD;flex:none;display:grid;place-items:center;font-size:13px;color:#fff}
+.od-it.sel .od-k{background:var(--accent);border-color:var(--accent)}
+.od-msg{padding:22px 14px;text-align:center;color:var(--ink-soft);font-size:14px}
+.src-ch{display:grid;gap:10px}
+.src-ch button{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised,#fff);font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink);min-height:56px;text-align:left}
+.src-ch button:hover{border-color:var(--accent)}
+#panel-impostazioni .st-card > p.ntf-help{margin:0 !important;padding:0 16px 14px}
 </style>
 </head>
 <body>
@@ -1371,7 +1391,7 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
           <input type="checkbox" id="rf-bloccato" style="width:auto;"> Blocca definitivamente questo pagamento (non più modificabile né eliminabile)
         </label>
       </div>
-      <div class="field span3"><p class="form-section-title">Documenti collegati</p><p class="form-section-hint">Link a ricevute, contratti o altri documenti (es. su Google Drive).</p><div id="rf-docs-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><input type="text" id="rf-doc-nome" placeholder="Nome (es. Ricevuta)" style="width:170px;"><input type="url" id="rf-doc-url" placeholder="Link Google Drive" style="flex:1;min-width:220px;"><button type="button" class="btn small ghost" id="rf-doc-add">+ Aggiungi</button></div></div>
+      <div class="field span3"><p class="form-section-title">Documenti collegati</p><p class="form-section-hint">Link a ricevute, contratti o altri documenti (es. su Google Drive).</p><div id="rf-docs-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><input type="text" id="rf-doc-nome" placeholder="Nome (es. Ricevuta)" style="width:170px;"><input type="url" id="rf-doc-url" placeholder="Link al file (Drive o OneDrive)" style="flex:1;min-width:220px;"><button type="button" class="btn small ghost" id="rf-doc-add">+ Aggiungi</button></div></div>
       <div class="form-actions">
         <button type="button" class="btn ghost" id="rf-cancel">Annulla</button>
         <button type="button" class="btn" id="rf-save">Salva</button>
@@ -1523,7 +1543,7 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
         <div id="mf-documenti-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <input type="text" id="mf-doc-nome" list="preset-nome-documento" placeholder="Nome (es. Referto)" style="width:170px;"><datalist id="preset-nome-documento"></datalist>
-          <input type="url" id="mf-doc-url" placeholder="Link Google Drive" style="flex:1;min-width:220px;"><button type="button" class="btn small ghost" data-drv="pick-mf">📁 Scegli da Drive</button>
+          <input type="url" id="mf-doc-url" placeholder="Link al file (Drive o OneDrive)" style="flex:1;min-width:220px;"><button type="button" class="btn small ghost" data-drv="pick-mf">📁 Scegli un file</button>
           <button type="button" class="btn small ghost" id="mf-doc-add">+ Aggiungi</button>
         </div>
       </div>
@@ -1740,7 +1760,7 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
         </div>
       </div>
 
-      <div class="form-section"><p class="form-section-title">Documenti collegati</p><p class="form-section-hint">Link a ricevute, contratti o altri documenti (es. su Google Drive).</p><div id="cf-docs-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><input type="text" id="cf-doc-nome" placeholder="Nome (es. Ricevuta)" style="width:170px;"><input type="url" id="cf-doc-url" placeholder="Link Google Drive" style="flex:1;min-width:220px;"><button type="button" class="btn small ghost" id="cf-doc-add">+ Aggiungi</button></div></div>
+      <div class="form-section"><p class="form-section-title">Documenti collegati</p><p class="form-section-hint">Link a ricevute, contratti o altri documenti (es. su Google Drive).</p><div id="cf-docs-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><input type="text" id="cf-doc-nome" placeholder="Nome (es. Ricevuta)" style="width:170px;"><input type="url" id="cf-doc-url" placeholder="Link al file (Drive o OneDrive)" style="flex:1;min-width:220px;"><button type="button" class="btn small ghost" id="cf-doc-add">+ Aggiungi</button></div></div>
 
       <div class="form-actions">
         <button type="button" class="btn ghost" id="cf-cancel">Annulla</button>
@@ -1805,7 +1825,7 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
           </div>
           <div class="field span2">
             <label>Link al documento (facoltativo)</label>
-            <input type="url" id="df-link" placeholder="Link Google Drive"><button type="button" class="btn small ghost" data-drv="pick-df" style="margin-top:6px">📁 Scegli da Google Drive</button>
+            <input type="url" id="df-link" placeholder="Link al file (Drive o OneDrive)"><button type="button" class="btn small ghost" data-drv="pick-df" style="margin-top:6px">📁 Scegli un file</button>
           </div>
         </div>
         <div class="form-row form-row-3">
@@ -4698,7 +4718,7 @@ function aqDetail(id, del){
 }
 let aqFormDocs = [];
 function aqDocRow(d){
-  return `<div class="aq-frow" data-did="${escHtml(d.id)}"><input class="ck-in aq-dn" list="aq-docnames" value="${escHtml(d.nome || '')}" placeholder="Nome (es. Scontrino)"><input class="ck-in aq-du" type="url" value="${escHtml(d.url || '')}" placeholder="Link al file (https://…)"><button type="button" class="btn small ghost" data-drv="pick-aq" aria-label="Scegli da Drive" title="Scegli da Google Drive">📁</button><button type="button" class="btn small ghost" data-aq="rmdoc" aria-label="Rimuovi">✕</button></div>`;
+  return `<div class="aq-frow" data-did="${escHtml(d.id)}"><input class="ck-in aq-dn" list="aq-docnames" value="${escHtml(d.nome || '')}" placeholder="Nome (es. Scontrino)"><input class="ck-in aq-du" type="url" value="${escHtml(d.url || '')}" placeholder="Link al file (https://…)"><button type="button" class="btn small ghost" data-drv="pick-aq" aria-label="Scegli un file" title="Scegli un file da Google Drive o OneDrive">📁</button><button type="button" class="btn small ghost" data-aq="rmdoc" aria-label="Rimuovi">✕</button></div>`;
 }
 function aqForm(id){
   const a = id ? acquisti.find(x => x.id === id) : null, as = (a && a.assistenza) || {};
@@ -8683,6 +8703,7 @@ function imp2Reorg(el){
   const acc = {}; el.querySelectorAll('.acc[data-k]').forEach(a => { acc[a.dataset.k] = a; });
   const rows = {}; el.querySelectorAll('.st-it').forEach(r => { const b = r.querySelector('.st-tx b'); if(b) rows[b.textContent.trim()] = r; });
   const drvCard = rows['Google Drive'] ? rows['Google Drive'].closest('.st-card') : null;
+  const msCard = rows['OneDrive'] ? rows['OneDrive'].closest('.st-card') : null;
   const ver = el.querySelector('.st-ver'), warn = el.querySelector('.bk-warn');
   const card = (...names) => { const rs = names.map(n => rows[n]).filter(Boolean); if(!rs.length) return null; const c = document.createElement('div'); c.className = 'st-card'; rs.forEach(r => c.appendChild(r)); return c; };
   const bs = backupState();
@@ -8691,7 +8712,7 @@ function imp2Reorg(el){
     {id:'famiglia', t:'Famiglia', s:((settings.profilo && settings.profilo.nome) || 'Famiglia') + ' · ' + nOn + ' schede attive', g:[['Chi siete', [acc.profilo, acc.famiglia]], ['Cosa usate', [acc.moduli, card('Configurazione guidata')]]]},
     {id:'sanita', t:'Sanità', s:'Chi ti rimborsa e massimali', g:[['Rimborsi', [acc.rimborsi, acc.sanita]]]},
     {id:'notifiche', t:'Notifiche', s:(typeof ntfSum === 'function' ? ntfSum() : 'Telefono e avvisi'), g:[['Sul telefono', [acc.notifiche]], ['Nell\'app', [card('Avvisi all\'apertura')]]]},
-    {id:'collegamenti', t:'Collegamenti', s:(typeof gLink !== 'undefined' && gLink ? 'Google Drive collegato' : 'Google Drive e installazione'), g:[['Archivi di file', [drvCard]], ['App', [card('Installazione')]]]},
+    {id:'collegamenti', t:'Collegamenti', s:(() => { const c = [typeof gLink !== 'undefined' && gLink ? 'Google Drive' : '', typeof msLink !== 'undefined' && msLink ? 'OneDrive' : ''].filter(Boolean); return c.length ? c.join(' e ') + (c.length > 1 ? ' collegati' : ' collegato') : 'Google Drive, OneDrive, installazione'; })(), g:[['Archivi di file', [drvCard, msCard]], ['App', [card('Installazione')]]]},
     {id:'elenchi', t:'Elenchi', s:'Suggerimenti nei moduli', g:[['Suggerimenti quando scrivi', [acc.elenchi]]]},
     {id:'sicurezza', t:'Sicurezza e dati', s:bs.sum.replace(/^⚠\s*/, ''), warn:bs.alert, g:[['', [warn]], ['Accesso ai dati', [card('Codice di sicurezza', 'Chiave di recupero')]], ['Copie dei dati', [acc.backup]]]},
     {id:'account', t:'Account e aiuto', s:'Supporto, privacy, account', g:[['Aiuto', [card('Supporto', 'Privacy e termini')]], ['Zona pericolosa', [card('Elimina il mio account')], true], ['', [ver]]]}
@@ -8776,6 +8797,233 @@ function imp2Search(el, q){
   P.addEventListener('input', (e) => { if(e.target.id === 'imp2-q') imp2Search(P, e.target.value); });
   window.addEventListener('resize', () => { if(P.classList.contains('imp2')) imp2Apply(P); });
 }
+
+
+// ===== ux22 OneDrive: collegamento permanente, selettore file, invio su WhatsApp =====
+const MS_LINK_KEY = 'ms-link', MS_FILES_KEY = 'ms-files';
+const MS_SCOPE = 'offline_access User.Read Files.Read';
+const MS_REDIRECT = (() => { try{ const u = new URL('ms.html', location.href); return u.origin + u.pathname; }catch(e){ return ''; } })();
+let msLink = null, msFiles = {}, msTok = '', msExp = 0, msCfg, msRefreshing = null, msWantState = '', msWantVer = '';
+const msIsUrl = (u) => /^https:\/\/([\w-]+\.)*(1drv\.ms|onedrive\.live\.com|sharepoint\.com|onedrive\.com|live\.com)\//i.test(String(u || ''));
+async function msLoad(){
+  try{ const r = await storageAdapter.get(MS_LINK_KEY, false); const v = r && r.value ? JSON.parse(r.value) : null; msLink = v && v.rt ? v : null; }catch(e){ msLink = null; }
+  try{ const r = await storageAdapter.get(MS_FILES_KEY, false); const v = r && r.value ? JSON.parse(r.value) : {}; msFiles = v && typeof v === 'object' ? v : {}; }catch(e){ msFiles = {}; }
+}
+async function msSave(v){ msLink = v; await storageAdapter.set(MS_LINK_KEY, v ? JSON.stringify(v) : '', false); }
+async function msRemember(list){
+  let ch = false; list.forEach(x => { if(x.url && x.drive && x.id && msFiles[x.url] !== x.drive + '!' + x.id){ msFiles[x.url] = x.drive + '!' + x.id; ch = true; } });
+  const ks = Object.keys(msFiles); if(ks.length > 800) ks.slice(0, ks.length - 800).forEach(k => { delete msFiles[k]; ch = true; });
+  if(ch){ try{ await storageAdapter.set(MS_FILES_KEY, JSON.stringify(msFiles), false); }catch(e){ console.warn(e); } }
+}
+async function msConfig(){
+  if(msCfg !== undefined) return msCfg;
+  try{ const r = await fetch(PUSH_URL + '/ms/config'); const j = await r.json().catch(() => ({})); msCfg = r.ok && j.clientId ? j.clientId : null; }
+  catch(e){ return null; }
+  return msCfg;
+}
+const msRnd = (n) => { const a = crypto.getRandomValues(new Uint8Array(n || 24)); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+async function msChallenge(v){ const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))); return btoa(String.fromCharCode(...h)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+// la pagina ms.html rimanda il codice qui (postMessage o BroadcastChannel)
+async function msOnReturn(d){
+  if(!d || !d.dwMs || !msWantState || d.state !== msWantState) return;
+  const ver = msWantVer; msWantState = ''; msWantVer = '';
+  if(d.error){ showNotice(d.error === 'access_denied' ? 'Collegamento a OneDrive annullato.' : 'Microsoft: ' + (d.desc || d.error)); return; }
+  try{
+    const r = await gApi('/ms/exchange', {code: d.code, redirect_uri: MS_REDIRECT, code_verifier: ver});
+    msTok = r.access_token; msExp = Date.now() + (+r.expires_in || 3600) * 1000;
+    let email = '';
+    try{ const me = await (await fetch('https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName', {headers: {Authorization: 'Bearer ' + msTok}})).json(); email = me.mail || me.userPrincipalName || ''; }catch(e){}
+    await msSave({rt: r.refresh_token, da: new Date().toISOString().slice(0, 10), email});
+    showNotice('OneDrive collegato: non ti verrà più chiesto l\'accesso.', 'success');
+    try{ renderImpostazioni(); }catch(e){}
+  }catch(e){ showNotice('OneDrive: ' + (e.message || e)); }
+}
+window.addEventListener('message', (e) => { if(e.origin === location.origin) msOnReturn(e.data); });
+try{ new BroadcastChannel('dw-ms').onmessage = (e) => msOnReturn(e.data); }catch(e){}
+// da chiamare dentro un clic: apre la finestra di Microsoft
+async function msConnect(){
+  const w = window.open('about:blank', 'dw-ms', 'width=520,height=700');
+  try{
+    const cid = await msConfig();
+    if(!cid){ if(w) w.close(); showNotice('OneDrive non è ancora attivo sul server.'); return; }
+    if(!w){ showNotice('Il browser ha bloccato la finestra di Microsoft: consenti le finestre a comparsa e riprova.'); return; }
+    msWantState = msRnd(18); msWantVer = msRnd(48);
+    w.location.href = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?' + new URLSearchParams({client_id: cid, response_type: 'code', redirect_uri: MS_REDIRECT, response_mode: 'query', scope: MS_SCOPE, state: msWantState, code_challenge: await msChallenge(msWantVer), code_challenge_method: 'S256', prompt: 'select_account'}).toString();
+  }catch(e){ if(w) try{ w.close(); }catch(x){} showNotice('OneDrive: ' + (e.message || e)); }
+}
+async function msToken(){
+  if(msTok && Date.now() < msExp - 60000) return msTok;
+  if(!msLink) throw new Error('OneDrive non è collegato: collegalo da Impostazioni → Collegamenti.');
+  if(!msRefreshing) msRefreshing = (async () => {
+    try{
+      const r = await gApi('/ms/refresh', {refresh_token: msLink.rt});
+      msTok = r.access_token; msExp = Date.now() + (+r.expires_in || 3600) * 1000;
+      if(r.refresh_token && r.refresh_token !== msLink.rt) await msSave({...msLink, rt: r.refresh_token});
+      return msTok;
+    }catch(e){
+      if(e.stato === 401 && e.codice === 'invalid_grant'){ await msSave(null); msTok = ''; try{ renderImpostazioni(); }catch(x){} throw new Error('il collegamento a OneDrive è scaduto: collegalo di nuovo da Impostazioni → Collegamenti.'); }
+      throw e;
+    }finally{ msRefreshing = null; }
+  })();
+  return msRefreshing;
+}
+async function msGraph(path, again){
+  const t = await msToken();
+  const r = await fetch('https://graph.microsoft.com/v1.0' + path, {headers: {Authorization: 'Bearer ' + t}});
+  if(r.status === 401 && !again){ msTok = ''; return msGraph(path, true); }
+  if(!r.ok){ const e = new Error(r.status === 404 ? 'file non trovato su OneDrive.' : 'OneDrive ha risposto ' + r.status + '.'); e.status = r.status; throw e; }
+  return r.json();
+}
+// ---- selettore file di OneDrive
+const OD_SEL = '$select=id,name,folder,file,size,webUrl,parentReference&$top=200';
+let odSt = null;
+function odFmt(n){ n = +n || 0; return n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function odRender(){
+  const S = odSt; if(!S) return;
+  const L = document.getElementById('od-list'); if(!L) return;
+  const cr = document.getElementById('od-crumbs');
+  if(cr) cr.innerHTML = S.q ? `<span>Risultati per «${escHtml(S.q)}»</span> <button type="button" data-od="clear">Torna alle cartelle</button>` : S.stack.map((f, i) => i < S.stack.length - 1 ? `<button type="button" data-od="up" data-i="${i}">${escHtml(f.name)}</button><span>›</span>` : `<b>${escHtml(f.name)}</b>`).join('');
+  if(S.loading){ L.innerHTML = '<div class="od-msg">Caricamento…</div>'; return; }
+  if(S.err){ L.innerHTML = `<div class="od-msg">${escHtml(S.err)}</div>`; return; }
+  if(!S.items.length){ L.innerHTML = `<div class="od-msg">${S.q ? 'Nessun file trovato.' : 'Cartella vuota.'}</div>`; return; }
+  L.innerHTML = S.items.map((x, i) => x.folder
+    ? `<button type="button" class="od-it" data-od="open" data-i="${i}"><span aria-hidden="true">📁</span><span class="od-n">${escHtml(x.name)}</span><span class="od-m">${(x.folder.childCount || 0) === 1 ? '1 elemento' : (x.folder.childCount || 0) + ' elementi'} ›</span></button>`
+    : `<button type="button" class="od-it${S.sel.has(x.id) ? ' sel' : ''}" data-od="pick" data-i="${i}" aria-pressed="${S.sel.has(x.id)}"><span class="od-k" aria-hidden="true">${S.sel.has(x.id) ? '✓' : ''}</span><span class="od-n">${escHtml(x.name)}</span><span class="od-m">${odFmt(x.size)}</span></button>`).join('');
+  const ok = document.getElementById('od-ok'); if(ok){ ok.disabled = !S.sel.size; ok.textContent = S.sel.size > 1 ? 'Scegli ' + S.sel.size + ' file' : 'Scegli'; }
+}
+async function odLoad(){
+  const S = odSt; if(!S) return; S.loading = true; S.err = ''; odRender();
+  const cur = S.stack[S.stack.length - 1], tk = S.tick = (S.tick || 0) + 1;
+  try{
+    const path = S.q ? "/me/drive/root/search(q='" + encodeURIComponent(S.q.replace(/'/g, "''")) + "')?" + OD_SEL
+      : (cur.id === 'root' ? '/me/drive/root/children?' : '/drives/' + cur.drive + '/items/' + cur.id + '/children?') + OD_SEL;
+    const j = await msGraph(path); if(!odSt || tk !== S.tick) return;
+    S.items = (j.value || []).filter(x => x.folder || x.file).sort((a, b) => (b.folder ? 1 : 0) - (a.folder ? 1 : 0) || a.name.localeCompare(b.name, 'it'));
+    S.items.forEach(x => { if(x.file) S.all[x.id] = x; });
+  }catch(e){ if(odSt && tk === S.tick) S.err = 'OneDrive: ' + (e.message || e); }
+  if(odSt && tk === S.tick){ S.loading = false; odRender(); }
+}
+function msPick(multi){
+  return new Promise((res) => {
+    if(odSt) odSt.done([]);
+    odSt = {multi: !!multi, stack: [{id: 'root', name: 'OneDrive'}], items: [], sel: new Set(), all: {}, q: '', loading: true,
+      done: (v) => { if(!odSt) return; odSt = null; res(v); }};
+    ckShow(`${ckHead('Scegli da OneDrive', multi ? 'Puoi scegliere più file' : '')}<div class="md-body"><div class="od-bar"><input type="search" id="od-q" placeholder="Cerca nel tuo OneDrive" aria-label="Cerca nel tuo OneDrive" autocomplete="off"><button type="button" class="btn small ghost" data-od="search">Cerca</button></div><div class="od-crumbs" id="od-crumbs"></div><div class="od-list" id="od-list"></div></div>
+      <div class="md-foot"><button type="button" class="btn small ghost" data-ck="close">Annulla</button><button type="button" class="btn small primary" id="od-ok" data-od="ok" disabled>Scegli</button></div>`);
+    odLoad();
+  });
+}
+{
+  const _ckc = ckClose;
+  ckClose = function(){ const r = _ckc.apply(this, arguments); if(odSt) odSt.done([]); if(srcRes){ const f = srcRes; srcRes = null; f(null); } return r; };
+  ckBd.addEventListener('click', () => { if(odSt) odSt.done([]); if(srcRes){ const f = srcRes; srcRes = null; f(null); } });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-od]'); if(!b || !odSt) return;
+  const S = odSt, a = b.dataset.od, it = S.items[+b.dataset.i];
+  if(a === 'open' && it){ S.q = ''; const q = document.getElementById('od-q'); if(q) q.value = ''; S.stack.push({id: it.id, drive: it.parentReference && it.parentReference.driveId, name: it.name}); odLoad(); }
+  else if(a === 'up'){ S.stack = S.stack.slice(0, +b.dataset.i + 1); odLoad(); }
+  else if(a === 'clear'){ S.q = ''; const q = document.getElementById('od-q'); if(q) q.value = ''; odLoad(); }
+  else if(a === 'search'){ const q = document.getElementById('od-q'); S.q = (q && q.value.trim()) || ''; odLoad(); }
+  else if(a === 'pick' && it){ if(S.sel.has(it.id)) S.sel.delete(it.id); else { if(!S.multi) S.sel.clear(); S.sel.add(it.id); } odRender(); }
+  else if(a === 'ok' && S.sel.size){
+    const out = [...S.sel].map(id => S.all[id]).filter(Boolean).map(x => ({id: x.id, drive: x.parentReference && x.parentReference.driveId, name: x.name, url: x.webUrl, mime: x.file && x.file.mimeType, size: x.size}));
+    msRemember(out); S.done(out); ckClose();
+  }
+});
+document.addEventListener('keydown', (e) => { if(e.key === 'Enter' && e.target && e.target.id === 'od-q' && odSt){ e.preventDefault(); odSt.q = e.target.value.trim(); odLoad(); } });
+// scarica un file di OneDrive dal suo link
+async function msFetchFile(url){
+  let item;
+  const ref = msFiles[url];
+  const SEL = '?$select=id,name,file,size,@microsoft.graph.downloadUrl';
+  if(ref){ const [d, i] = ref.split('!'); try{ item = await msGraph('/drives/' + d + '/items/' + i + SEL); }catch(e){ if(e.status !== 404) throw e; } }
+  if(!item){ const enc = 'u!' + btoa(unescape(encodeURIComponent(url))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-'); item = await msGraph('/shares/' + enc + '/driveItem' + SEL); }
+  const dl = item['@microsoft.graph.downloadUrl']; if(!dl) throw new Error('OneDrive non permette di scaricare questo file.');
+  const r = await fetch(dl); if(!r.ok) throw new Error('scaricamento non riuscito (' + r.status + ').');
+  const blob = await r.blob();
+  return new File([blob], item.name || 'documento', {type: (item.file && item.file.mimeType) || blob.type || 'application/octet-stream'});
+}
+// ---- da dove scegliere: Google Drive o OneDrive
+let srcRes = null, srcForceG = false;
+function srcChoose(){
+  return new Promise((res) => {
+    srcRes = res;
+    ckShow(`${ckHead('Da dove prendi il file?')}<div class="md-body"><div class="src-ch"><button type="button" data-src="g"><span aria-hidden="true">📁</span>Google Drive</button><button type="button" data-src="ms"><span aria-hidden="true">☁️</span>OneDrive</button></div></div>`);
+  });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-src]'); if(!b || !srcRes) return;
+  const f = srcRes; srcRes = null; f(b.dataset.src);
+});
+document.addEventListener('click', (e) => { if(e.target.closest && e.target.closest('[data-drv="grant"]')) srcForceG = true; }, true);
+{
+  const _dp = drivePick;
+  drivePick = async function(multi){
+    if(srcForceG){ srcForceG = false; return _dp.apply(this, arguments); }
+    let src = 'g';
+    if(msLink && !(typeof gLink !== 'undefined' && gLink)) src = 'ms';
+    else if(msLink) src = await srcChoose();
+    if(!src) return [];
+    if(src === 'ms'){ try{ await msToken(); }catch(e){ ckClose(); showNotice('OneDrive: ' + (e.message || e)); return []; } return msPick(multi); }
+    if(srcRes === null && document.querySelector('.src-ch')) ckClose();
+    return _dp.apply(this, arguments);
+  };
+  // invio su WhatsApp di un documento con link OneDrive
+  const msSend = (url, onFile, fallback) => msFetchFile(url).then(onFile).catch(e => { showNotice('Da OneDrive non riesco: ' + (e.message || e) + ' Scegli il file dal telefono.'); fallback(); });
+  const _ds = dshStart;
+  dshStart = function(item){
+    const u = item && item.link;
+    if(!msIsUrl(u) || !msLink) return _ds.apply(this, arguments);
+    dshDoc = item; dshFiles = [];
+    msSend(u, f => { dshFiles = [f]; dshAsk(); }, () => _ds(item));
+  };
+  const _as = aqShareStart;
+  aqShareStart = function(id, did){
+    const a = acquisti.find(x => x.id === id), d = a && (a.documenti || []).find(x => x.id === did), u = d && d.url;
+    if(!msIsUrl(u) || !msLink) return _as.apply(this, arguments);
+    aqShareDoc = {a, d}; aqShareFiles = [];
+    msSend(u, f => { aqShareFiles = [f]; aqShareAsk(); }, () => _as(id, did));
+  };
+  // Impostazioni: scheda OneDrive accanto a Google Drive
+  const _dsh2 = driveSettingsHtml;
+  driveSettingsHtml = function(){
+    const html = _dsh2.apply(this, arguments);
+    const both = msLink && typeof gLink !== 'undefined' && gLink;
+    let act, note = '';
+    if(msLink) act = '<span class="st-pill ok">Collegato sempre</span><button type="button" class="btn ghost small" data-ms="off">Scollega</button><button type="button" class="btn ghost small" data-ms="test">Prova</button>';
+    else if(msCfg) act = '<button type="button" class="btn primary small" data-ms="on">Collega OneDrive</button>';
+    else act = '<span class="st-pill">' + (msCfg === null ? 'Non ancora attivo' : 'Verifica…') + '</span>';
+    if(!msLink && msCfg) note = '<p class="ntf-help" style="margin:8px 0 0">Collegalo una volta: Duewell non ti chiederà più l\'accesso. Microsoft chiede il permesso di leggere i tuoi file: Duewell li apre solo quando ne scegli o invii uno.</p>';
+    if(both) note = '<p class="ntf-help" style="margin:8px 0 0">Con Google Drive e OneDrive collegati, quando premi 📁 ti chiediamo da dove prendere il file.</p>';
+    const sub = 'Scegli i file dal tuo OneDrive e inviali su WhatsApp.' + (msLink && msLink.email ? ' Account: ' + escHtml(msLink.email) + '.' : '');
+    return html + `<div class="st-card">${stIt('☁️', '#0F6CBD', 'OneDrive', sub, act)}${note}</div>`;
+  };
+  const _ld = loadData;
+  loadData = async function(){
+    const r = await _ld.apply(this, arguments);
+    await msLoad();
+    msConfig().then(() => { const el = document.getElementById('panel-impostazioni'); if(el && el.offsetParent !== null){ try{ renderImpostazioni(); }catch(e){} } });
+    return r;
+  };
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-ms]'); if(!b) return;
+  const a = b.dataset.ms;
+  if(a === 'on'){ msConnect(); return; }
+  if(a === 'off'){
+    if(!window.confirm('Scollegare OneDrive? I link ai file già salvati restano, ma per inviarli su WhatsApp dovrai collegarlo di nuovo.')) return;
+    await msSave(null); msTok = ''; msExp = 0;
+    showNotice('OneDrive scollegato. Puoi togliere anche il permesso dal tuo account Microsoft (account.live.com/consent/Manage).');
+    try{ renderImpostazioni(); }catch(err){} return;
+  }
+  if(a === 'test'){
+    b.disabled = true;
+    try{ await msGraph('/me/drive?$select=id'); showNotice('Collegamento riuscito: OneDrive risponde.', 'success'); }
+    catch(err){ showNotice('OneDrive: ' + (err.message || err)); }
+    finally{ b.disabled = false; }
+  }
+});
 
 onAuthStateChanged(auth, async (user) => {
   try{ if(user) localStorage.setItem('dw-logged', '1'); else localStorage.removeItem('dw-logged'); }catch(e){}

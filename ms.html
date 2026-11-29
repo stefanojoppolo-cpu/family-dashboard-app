@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Duewell · OneDrive</title>
+<style>body{margin:0;font-family:Manrope,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;background:#EEF1F5;color:#13202D}p{padding:24px;text-align:center;font-size:15px}</style></head>
+<body><p id="t">Collegamento in corso…</p>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var d = {dwMs: 1, code: q.get('code') || '', state: q.get('state') || '', error: q.get('error') || '', desc: (q.get('error_description') || '').split('\r')[0].slice(0, 200)};
+  var sent = false;
+  try{ if(window.opener && !window.opener.closed){ window.opener.postMessage(d, location.origin); sent = true; } }catch(e){}
+  try{ var bc = new BroadcastChannel('dw-ms'); bc.postMessage(d); sent = true; }catch(e){}
+  try{ history.replaceState(null, '', location.pathname); }catch(e){}
+  document.getElementById('t').textContent = d.error ? 'Collegamento annullato. Puoi chiudere questa finestra.' : 'Fatto. Puoi chiudere questa finestra e tornare a Duewell.';
+  if(sent) setTimeout(function(){ window.close(); }, 300);
+})();
+</script></body></html>
