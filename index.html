@@ -1188,6 +1188,8 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
 .src-ch button{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--paper-raised,#fff);font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink);min-height:56px;text-align:left}
 .src-ch button:hover{border-color:var(--accent)}
 #panel-impostazioni .st-card > p.ntf-help{margin:0 !important;padding:0 16px 14px}
+.md-bd.ck-top{z-index:310}
+.md-modal.ck-top{z-index:320}
 </style>
 </head>
 <body>
@@ -8914,6 +8916,9 @@ function msPick(multi){
   });
 }
 {
+  // sopra il modulo di modifica, se è aperto
+  const _cks = ckShow;
+  ckShow = function(){ const r = _cks.apply(this, arguments); const top = !!document.querySelector('.entry-form.open'); ckBox.classList.toggle('ck-top', top); ckBd.classList.toggle('ck-top', top); return r; };
   const _ckc = ckClose;
   ckClose = function(){ const r = _ckc.apply(this, arguments); if(odSt) odSt.done([]); if(srcRes){ const f = srcRes; srcRes = null; f(null); } return r; };
   ckBd.addEventListener('click', () => { if(odSt) odSt.done([]); if(srcRes){ const f = srcRes; srcRes = null; f(null); } });
