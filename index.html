@@ -1158,6 +1158,16 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
   .imp2-back{display:grid}
   .imp2-q{flex:1 1 100%}
 }
+
+/* ===== ux21 login essenziale ===== */
+#auth-gate .lg-wrap{grid-template-columns:1fr;max-width:440px}
+#auth-gate .lg-brand{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:12px;padding:22px 28px}
+#auth-gate .lg-logo{width:44px;height:44px;border-radius:13px;margin:0;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+#auth-gate .lg-name{font-size:24px}
+#auth-gate .lg-form{padding:30px 28px 32px}
+.lg-about{margin-left:auto;color:#d5e3f5;font-weight:700;font-size:13.5px;text-decoration:none;padding:12px 0}
+.lg-about:hover{color:#fff;text-decoration:underline}
+@media(max-width:760px){#auth-gate .lg-wrap{max-width:none;grid-template-rows:auto 1fr;align-content:stretch}#auth-gate .lg-form{justify-content:flex-start}#auth-gate .lg-brand{padding:20px 22px}#auth-gate .lg-form{padding:26px 22px 32px}}
 </style>
 </head>
 <body>
@@ -1167,8 +1177,7 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
     <aside class="lg-brand">
       <div class="lg-logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16.3 9.5"/></svg></div>
       <p class="lg-name" id="auth-app-name">Duewell</p>
-      <p class="lg-tag">Scadenze, rimborsi e documenti di famiglia. Tutto a posto.</p>
-      <ul class="lg-list"><li><span class="ic-col" style="--c:#2F5BEA;color:#2F5BEA"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h3"/></svg></span>Scadenze e pagamenti sempre sotto controllo</li><li><span class="ic-col" style="--c:#E5484D">🩺</span>Rimborsi sanitari seguiti passo passo</li><li><span class="ic-col" style="--c:#F76B15">🛍️</span>Garanzie e scontrini a portata di mano</li><li><span class="ic-col" style="--c:#12A594">🗓️</span>Visite e controlli con promemoria</li></ul>
+      <a class="lg-about" href="duewell.html">Cos’è Duewell?</a>
     </aside>
     <main class="lg-form">
       <h2>Bentornato</h2>
