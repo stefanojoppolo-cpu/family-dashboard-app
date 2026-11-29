@@ -1108,6 +1108,56 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
 .ntf-help{font-size:13.5px;color:var(--ink-soft,#5B6B7D);line-height:1.45;margin:0}
 .ntf-msg{font-size:14px;font-weight:600;margin:0}
 .ntf-msg.ok{color:#1F8A57}.ntf-msg.ko{color:#B42318}
+
+/* ===== ux20 Impostazioni a sezioni ===== */
+#panel-impostazioni.imp2 .imp2-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;margin:0 0 16px}
+#panel-impostazioni.imp2 .imp2-top h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.imp2-q{display:flex;align-items:center;gap:8px;background:var(--paper-raised,#fff);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px;flex:0 1 340px;min-width:200px;box-sizing:border-box}
+.imp2-q input{border:0 !important;outline:0;background:transparent !important;font:inherit;font-size:14px;flex:1;min-width:0;padding:0 !important;box-shadow:none !important}
+.imp2-wrap{display:flex;gap:20px;align-items:flex-start}
+.imp2-nav{flex:0 0 270px;background:var(--paper-raised,#fff);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;position:sticky;top:12px}
+.imp2-nb{display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:11px;background:transparent;cursor:pointer;text-align:left;font:inherit;color:var(--ink);min-height:52px;width:100%}
+.imp2-nb:hover{background:var(--paper,#F4F6FA)}
+.imp2-nb.on{background:#EAF0FF}
+.imp2-nb .imp2-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.imp2-nb .imp2-tx b{font-size:14.5px}
+.imp2-nb .imp2-tx span{font-size:12.5px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp2-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.imp2-dot{width:9px;height:9px;border-radius:50%;background:#E8890C;flex:none}
+.imp2-chev{color:#8A97A5;display:none;flex:none}
+.imp2-main{flex:1;min-width:0}
+.imp2-sec{display:none}
+.imp2-sec.on{display:block}
+.imp2-sh{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.imp2-sh h3{margin:0;font-size:20px;font-weight:800}
+.imp2-sh p{margin:0;font-size:13.5px;color:var(--ink-soft)}
+.imp2-back{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:11px;background:var(--paper-raised,#fff);cursor:pointer;place-items:center;flex:none;color:var(--ink)}
+.imp2-g{margin:0 0 18px}
+.imp2-gt{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.imp2-g > .st-card{margin-bottom:10px}
+.imp2-g.danger .imp2-gt{color:#C0332E}
+.imp2-none{display:none;color:var(--ink-soft);font-size:14px;padding:20px 4px}
+#panel-impostazioni.imp2-searching .imp2-nav{display:none}
+#panel-impostazioni.imp2-searching .imp2-sec.hit{display:block;margin-bottom:22px}
+#panel-impostazioni.imp2-searching .imp2-sec:not(.hit){display:none}
+#panel-impostazioni.imp2-searching .imp2-back{display:none !important}
+#panel-impostazioni.imp2-searching.imp2-empty .imp2-none{display:block}
+#panel-impostazioni .imp2-hide{display:none !important}
+#panel-impostazioni.imp2 .st-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:640px){#panel-impostazioni.imp2 .st-it .st-act{margin-left:50px;width:calc(100% - 50px);box-sizing:border-box}#panel-impostazioni.imp2 .st-act .btn{flex:1 1 auto;min-width:0}}
+@media(max-width:760px){
+  .imp2-wrap{display:block}
+  .imp2-nav{position:static;padding:0;overflow:hidden;gap:0}
+  .imp2-nb{border-radius:0;padding:12px 14px;min-height:60px}
+  .imp2-nb + .imp2-nb{border-top:1px solid var(--line)}
+  .imp2-nb.on{background:transparent}
+  .imp2-chev{display:block}
+  #panel-impostazioni.imp2 .imp2-main{display:none}
+  #panel-impostazioni.imp2.imp2-in .imp2-main,#panel-impostazioni.imp2.imp2-searching .imp2-main{display:block}
+  #panel-impostazioni.imp2.imp2-in:not(.imp2-searching) .imp2-nav,#panel-impostazioni.imp2.imp2-in:not(.imp2-searching) .imp2-top{display:none}
+  .imp2-back{display:grid}
+  .imp2-q{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -5019,7 +5069,7 @@ document.addEventListener('click', async (e) => {
 });
 function driveSettingsHtml(){
   const ok = drvOk();
-  return `<div class="st-card">${stIt('📁', '#0EA5E9', 'Google Drive', 'Scegli i file dal tuo Drive e inviali su WhatsApp. Duewell vede solo i file che scegli tu. Il collegamento si attiva la prima volta che usi il pulsante 📁.', (ok ? '<span class="st-pill ok">Collegato</span>' : '<span class="st-pill">Non disponibile</span>') + '<button type="button" class="btn ghost small" data-drv="test">Prova</button>')}</div>`;
+  return `<div class="st-card">${stIt('📁', '#0EA5E9', 'Google Drive', 'Scegli i file dal tuo Drive e inviali su WhatsApp. Duewell vede solo i file che scegli tu.', (ok ? '<span class="st-pill ok">Collegato</span>' : '<span class="st-pill">Non disponibile</span>') + '<button type="button" class="btn ghost small" data-drv="test">Prova</button>')}</div>`;
 }
 
 { const av = document.getElementById('hdr-av'); const go = () => { const t = document.querySelector('.tab-btn[data-tab="impostazioni"]'); if(t) t.click(); };
@@ -5178,13 +5228,13 @@ function dwAppSettingsHtml(){
     : (dwCanInstall() ? 'Aggiungila alla Home: si apre a schermo intero e funziona in consultazione anche senza rete.' : 'Per installarla apri Duewell dal browser del telefono o del computer.');
   const on = dwNotifOn(), supp = dwNotifOk();
   const nt = supp ? `<label class="st-sw"><input type="checkbox" data-dw="notif" ${on ? 'checked' : ''}><i></i><span class="sr">Avvisi all'apertura</span></label>` : '<span class="st-pill">Non disponibile</span>';
-  const ntSub = supp ? 'Quando apri l\'app ti segnala le scadenze entro 14 giorni, al massimo una volta al giorno. Ad app chiusa serve un servizio online, non ancora attivo.'
+  const ntSub = supp ? 'Quando apri l\'app ti segnala le scadenze entro 14 giorni, al massimo una volta al giorno.'
     : 'Non disponibili su questo dispositivo. Su iPhone installa prima l\'app nella schermata Home.';
   return `<div class="st-card">${stIt('📲', '#2F5BEA', 'Installazione', instSub, inst)}${stIt('🔔', '#F76B15', 'Avvisi all\'apertura', ntSub, nt)}</div>`;
 }
 function stAccountHtml(){
   return `<div class="st-card">${stIt('💬', '#0EA5E9', 'Supporto', 'Hai un problema o un dubbio? Scrivici: ti rispondiamo via email.', '<button type="button" class="btn small" data-sup="open">Scrivi</button>')}${stIt('🔐', '#1C8A5A', 'Codice di sicurezza', 'I tuoi dati sono cifrati: solo tu hai il codice per aprirli.', '<span class="st-pill ok">Attiva</span><button type="button" class="btn ghost small" data-enc="chpass">Cambia</button>')}${stIt('🗝️', '#B8860B', 'Chiave di recupero', 'Serve se perdi il codice. Se ne crei una nuova, quella vecchia smette di funzionare.', '<button type="button" class="btn ghost small" data-enc="newrec">Nuova chiave</button>')}${stIt('🧭', '#7C3AED', 'Configurazione guidata', 'Riapri il percorso per cambiare schede, persone ed etichette.', '<button type="button" class="btn ghost small" data-wz-rerun="1">Apri</button>')}${stIt('🔒', '#1C8A5A', 'Privacy e termini', 'Come vengono trattati i tuoi dati e le condizioni del servizio.', '<a class="st-lnk" href="privacy.html" target="_blank" rel="opener">Privacy</a><a class="st-lnk" href="termini.html" target="_blank" rel="opener">Termini</a>')}${stIt('🗑️', '#CF3A3A', 'Elimina il mio account', 'Cancella tutti i dati e l\'account. Non si può annullare.', '<button type="button" class="btn ghost small st-del" data-dw="del">Elimina</button>', 'st-danger')}</div>
-  <p class="st-ver">Versione app: <b>12/11/2026 16:57</b></p>`;
+  <p class="st-ver">Versione app: <b>29/11/2026</b></p>`;
 }
 // ---- eliminazione account
 function dwDeleteAsk(){
@@ -8604,6 +8654,119 @@ document.addEventListener('click', async (e) => {
   finally{ gBusy = false; try{ renderImpostazioni(); }catch(x){} }
 });
 // ===================== fine ux19 =====================
+
+
+// ===== ux20 Impostazioni: sezioni e sottosezioni =====
+let impSec = null, impQ = '';
+const IMP2_IC = {
+  famiglia:['#EAF0FF','#2F5BEA','<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.3 2.7-5 6-5s6 1.7 6 5"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.2c2.8.1 5 1.6 5 4.8"/>'],
+  sanita:['#FDECEC','#C0392B','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 10v4M10 12h4"/>'],
+  notifiche:['#FDF0DC','#B4600A','<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'],
+  collegamenti:['#E3F4F2','#0F7F77','<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'],
+  elenchi:['#EEF1F5','#4A5A6A','<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'],
+  sicurezza:['#E3F4EA','#1D6B3F','<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'],
+  account:['#F1EAFD','#6B3FC0','<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17" r=".6"/>']
+};
+function imp2Ic(k, big){ const c = IMP2_IC[k], s = big ? 40 : 36; return `<span class="imp2-ic" style="width:${s}px;height:${s}px;background:${c[0]};color:${c[1]}"><svg width="${big ? 22 : 20}" height="${big ? 22 : 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c[2]}</svg></span>`; }
+function imp2Mobile(){ try{ return window.matchMedia('(max-width:760px)').matches; }catch(e){ return false; } }
+function imp2Reorg(el){
+  if(!el || el.classList.contains('imp2-done')) return;
+  const acc = {}; el.querySelectorAll('.acc[data-k]').forEach(a => { acc[a.dataset.k] = a; });
+  const rows = {}; el.querySelectorAll('.st-it').forEach(r => { const b = r.querySelector('.st-tx b'); if(b) rows[b.textContent.trim()] = r; });
+  const drvCard = rows['Google Drive'] ? rows['Google Drive'].closest('.st-card') : null;
+  const ver = el.querySelector('.st-ver'), warn = el.querySelector('.bk-warn');
+  const card = (...names) => { const rs = names.map(n => rows[n]).filter(Boolean); if(!rs.length) return null; const c = document.createElement('div'); c.className = 'st-card'; rs.forEach(r => c.appendChild(r)); return c; };
+  const bs = backupState();
+  const nOn = MODULI_IDS.filter(id => settings.moduli[id] && settings.moduli[id].on).length;
+  const SEC = [
+    {id:'famiglia', t:'Famiglia', s:((settings.profilo && settings.profilo.nome) || 'Famiglia') + ' · ' + nOn + ' schede attive', g:[['Chi siete', [acc.profilo, acc.famiglia]], ['Cosa usate', [acc.moduli, card('Configurazione guidata')]]]},
+    {id:'sanita', t:'Sanità', s:'Chi ti rimborsa e massimali', g:[['Rimborsi', [acc.rimborsi, acc.sanita]]]},
+    {id:'notifiche', t:'Notifiche', s:(typeof ntfSum === 'function' ? ntfSum() : 'Telefono e avvisi'), g:[['Sul telefono', [acc.notifiche]], ['Nell\'app', [card('Avvisi all\'apertura')]]]},
+    {id:'collegamenti', t:'Collegamenti', s:(typeof gLink !== 'undefined' && gLink ? 'Google Drive collegato' : 'Google Drive e installazione'), g:[['Archivi di file', [drvCard]], ['App', [card('Installazione')]]]},
+    {id:'elenchi', t:'Elenchi', s:'Suggerimenti nei moduli', g:[['Suggerimenti quando scrivi', [acc.elenchi]]]},
+    {id:'sicurezza', t:'Sicurezza e dati', s:bs.sum.replace(/^⚠\s*/, ''), warn:bs.alert, g:[['', [warn]], ['Accesso ai dati', [card('Codice di sicurezza', 'Chiave di recupero')]], ['Copie dei dati', [acc.backup]]]},
+    {id:'account', t:'Account e aiuto', s:'Supporto, privacy, account', g:[['Aiuto', [card('Supporto', 'Privacy e termini')]], ['Zona pericolosa', [card('Elimina il mio account')], true], ['', [ver]]]}
+  ];
+  const bar = el.querySelector('#imp-save') ? el.querySelector('#imp-save').closest('div') : null;
+  const top = document.createElement('div'); top.className = 'imp2-top';
+  top.innerHTML = `<h2>Impostazioni</h2><label class="imp2-q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--ink-soft)"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><span class="sr">Cerca nelle impostazioni</span><input type="search" id="imp2-q" placeholder="Cerca: backup, massimali, Drive…" autocomplete="off"></label>`;
+  const wrap = document.createElement('div'); wrap.className = 'imp2-wrap';
+  const nav = document.createElement('nav'); nav.className = 'imp2-nav'; nav.setAttribute('aria-label', 'Sezioni delle impostazioni');
+  const main = document.createElement('div'); main.className = 'imp2-main';
+  SEC.forEach(s => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'imp2-nb'; b.dataset.imp2 = s.id;
+    b.innerHTML = `${imp2Ic(s.id)}<span class="imp2-tx"><b>${escHtml(s.t)}</b><span>${escHtml(s.s)}</span></span>${s.warn ? '<span class="imp2-dot" aria-label="Da controllare"></span>' : ''}<svg class="imp2-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+    nav.appendChild(b);
+    const sec = document.createElement('section'); sec.className = 'imp2-sec'; sec.dataset.sec = s.id;
+    sec.innerHTML = `<div class="imp2-sh"><button type="button" class="imp2-back" data-imp2-back aria-label="Torna alle impostazioni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>${imp2Ic(s.id, true)}<div><h3>${escHtml(s.t)}</h3><p>${escHtml(s.s)}</p></div></div>`;
+    s.g.forEach(([gt, items, danger]) => {
+      const it = items.filter(Boolean); if(!it.length) return;
+      const g = document.createElement('div'); g.className = 'imp2-g' + (danger ? ' danger' : '');
+      if(gt) g.innerHTML = `<p class="imp2-gt">${escHtml(gt)}</p>`;
+      it.forEach(x => g.appendChild(x));
+      sec.appendChild(g);
+    });
+    main.appendChild(sec);
+  });
+  // ciò che non è stato assegnato (aggiunte future) finisce in Account e aiuto
+  const left = [...el.querySelectorAll(':scope > .acc, :scope > .set-card')];
+  const lrows = [...el.querySelectorAll('.st-apps .st-it')];
+  if(lrows.length){ const c = document.createElement('div'); c.className = 'st-card'; lrows.forEach(r => c.appendChild(r)); left.push(c); }
+  if(left.length){ const as = main.querySelector('.imp2-sec[data-sec="account"]'), g = document.createElement('div'); g.className = 'imp2-g'; left.forEach(x => g.appendChild(x)); as.insertBefore(g, as.querySelector('.imp2-g:last-child')); }
+  main.insertAdjacentHTML('beforeend', '<p class="imp2-none">Nessuna impostazione trovata.</p>');
+  wrap.appendChild(nav); wrap.appendChild(main);
+  el.innerHTML = '';
+  if(bar) el.appendChild(bar);
+  el.appendChild(top); el.appendChild(wrap);
+  el.classList.add('imp2', 'imp2-done');
+  imp2Apply(el);
+  if(impQ){ const q = el.querySelector('#imp2-q'); q.value = impQ; imp2Search(el, impQ); }
+}
+function imp2Apply(el){
+  el = el || document.getElementById('panel-impostazioni');
+  const cur = impSec || (imp2Mobile() ? null : 'famiglia');
+  el.classList.toggle('imp2-in', !!impSec);
+  el.querySelectorAll('.imp2-nb').forEach(b => { const on = b.dataset.imp2 === cur; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  el.querySelectorAll('.imp2-sec').forEach(s => s.classList.toggle('on', s.dataset.sec === cur));
+  const sec = cur && el.querySelector('.imp2-sec[data-sec="' + cur + '"]');
+  if(sec){ const as = sec.querySelectorAll('.acc'); if(as.length === 1 && !as[0].classList.contains('open') && !accOpen){ as[0].classList.add('open'); const h = as[0].querySelector('.acc-h'); if(h) h.setAttribute('aria-expanded', 'true'); accOpen = as[0].dataset.k; } }
+}
+function imp2Search(el, q){
+  impQ = q = (q || '').trim().toLowerCase();
+  el.classList.toggle('imp2-searching', !!q);
+  let any = false;
+  el.querySelectorAll('.imp2-sec').forEach(sec => {
+    let hit = false;
+    const sh = (sec.querySelector('.imp2-sh h3') || {}).textContent || '';
+    const secHit = q && sh.toLowerCase().includes(q);
+    sec.querySelectorAll('.imp2-g').forEach(g => {
+      let gh = false;
+      g.querySelectorAll(':scope > .acc, :scope > .st-card > .st-it, :scope > .st-card, :scope > .bk-warn, :scope > .st-ver, :scope > .set-card').forEach(x => {
+        if(x.classList.contains('st-card') && x.querySelector(':scope > .st-it')) return;
+        let txt = x.classList.contains('acc') ? ((x.querySelector('.acc-h') || {}).textContent + ' ' + (x.querySelector('.acc-b') || {}).textContent) : x.textContent;
+        const m = !q || secHit || txt.toLowerCase().includes(q);
+        x.classList.toggle('imp2-hide', !m); if(m) gh = true;
+      });
+      g.classList.toggle('imp2-hide', !gh); if(gh) hit = true;
+    });
+    sec.classList.toggle('hit', !!q && hit); if(q && hit) any = true;
+  });
+  el.classList.toggle('imp2-empty', !!q && !any);
+}
+{
+  const _ri20 = renderImpostazioni;
+  renderImpostazioni = function(){ const el = document.getElementById('panel-impostazioni'); if(el) el.classList.remove('imp2-done'); const r = _ri20.apply(this, arguments); try{ imp2Reorg(el); }catch(e){ console.error(e); } return r; };
+  const tb = document.querySelector('.tab-btn[data-tab="impostazioni"]');
+  if(tb) tb.addEventListener('click', () => { impSec = null; impQ = ''; }, true);
+  const P = document.getElementById('panel-impostazioni');
+  P.addEventListener('click', (e) => {
+    const nb = e.target.closest('.imp2-nb');
+    if(nb){ if(impSec !== nb.dataset.imp2){ accOpen = null; P.querySelectorAll('.acc.open').forEach(a => { a.classList.remove('open'); const h = a.querySelector('.acc-h'); if(h) h.setAttribute('aria-expanded', 'false'); }); } impSec = nb.dataset.imp2; imp2Apply(P); if(imp2Mobile()) window.scrollTo(0, 0); return; }
+    if(e.target.closest('[data-imp2-back]')){ impSec = null; accOpen = null; imp2Apply(P); window.scrollTo(0, 0); }
+  });
+  P.addEventListener('input', (e) => { if(e.target.id === 'imp2-q') imp2Search(P, e.target.value); });
+  window.addEventListener('resize', () => { if(P.classList.contains('imp2')) imp2Apply(P); });
+}
 
 onAuthStateChanged(auth, async (user) => {
   try{ if(user) localStorage.setItem('dw-logged', '1'); else localStorage.removeItem('dw-logged'); }catch(e){}
