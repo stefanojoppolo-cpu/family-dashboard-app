@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duewell-v3';
+const CACHE_NAME = 'duewell-v4';
 const urlsToCache = ['./', './index.html', './app.html', './manifest.json', './icon-192.png', './icon-512.png', './privacy.html', './termini.html'];
 // Componenti esterni necessari per avviare l'app anche senza rete (solo questi, mai i dati dell'utente)
 const EXTERNAL = [/^https:\/\/www\.gstatic\.com\/firebasejs\//, /^https:\/\/fonts\.googleapis\.com\//, /^https:\/\/fonts\.gstatic\.com\//];
@@ -43,6 +43,31 @@ self.addEventListener('fetch', (event) => {
       )
     );
   }
+});
+
+// Notifiche push: il testo arriva cifrato con la chiave di questo dispositivo (IndexedDB «duewell-push»)
+function dwKey(){
+  return new Promise((res) => {
+    const r = indexedDB.open('duewell-push', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => { try{ const t = r.result.transaction('kv').objectStore('kv').get('key'); t.onsuccess = () => res(t.result || null); t.onerror = () => res(null); }catch(e){ res(null); } };
+    r.onerror = () => res(null);
+  });
+}
+async function dwOpen(c){
+  const key = await dwKey(); if(!key || !c) return null;
+  const bin = Uint8Array.from(atob(c), (ch) => ch.charCodeAt(0));
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: bin.slice(0, 12)}, key, bin.slice(12));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let data = {}; try{ data = event.data ? event.data.json() : {}; }catch(e){}
+    let msg = null; try{ msg = await dwOpen(data.c); }catch(e){ msg = null; }
+    if(!msg) msg = {title: 'Duewell', body: data.t === 'test' ? 'Le notifiche funzionano ✓' : 'Hai delle scadenze: apri Duewell per vederle.', tag: 'duewell'};
+    // iPhone richiede che ogni push mostri un avviso
+    await self.registration.showNotification(msg.title || 'Duewell', {body: msg.body || '', tag: msg.tag || 'duewell', icon: './icon-192.png', badge: './icon-192.png', data: {url: './'}});
+  })());
 });
 
 // Un tocco sull'avviso apre (o riporta in primo piano) Duewell

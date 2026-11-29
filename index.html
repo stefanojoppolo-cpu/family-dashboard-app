@@ -1096,6 +1096,18 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
   body nav.tabs{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important}
 }
 @media (prefers-reduced-motion:reduce){body nav.tabs,#mb-bd,body #logout-bar{transition:none !important}}
+
+/* ===== ux18: notifiche ===== */
+.ntf-box{display:grid;gap:14px}
+.ntf-st{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--bg,#EEF2F7);font-weight:600}
+.ntf-st i{width:10px;height:10px;border-radius:50%;background:#94A3B8;flex:none}
+.ntf-st.on i{background:#1F8A57}.ntf-st.warn i{background:#E5A50A}
+.ntf-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ntf-row label{display:flex;gap:8px;align-items:center;font-weight:500}
+.ntf-row select{min-width:110px}
+.ntf-help{font-size:13.5px;color:var(--ink-soft,#5B6B7D);line-height:1.45;margin:0}
+.ntf-msg{font-size:14px;font-weight:600;margin:0}
+.ntf-msg.ok{color:#1F8A57}.ntf-msg.ko{color:#B42318}
 </style>
 </head>
 <body>
@@ -8326,6 +8338,189 @@ gdBox.addEventListener('click', (e) => {
 try{ const _an = localStorage.getItem('appNome'); if(_an){ document.title = _an; const _e = document.getElementById('auth-app-name'); if(_e) _e.textContent = _an; } }catch(e){}
 try{ if(/[?&]crea=1/.test(location.search)){ const h = document.querySelector('#auth-gate .lg-form h2'), s = document.querySelector('#auth-gate .lg-sub'), e = document.getElementById('auth-email');
   if(h) h.textContent = 'Crea il tuo account'; if(s) s.textContent = 'Scrivi email e password, poi premi «Crea un account». Oppure usa Google.'; if(e) setTimeout(() => e.focus(), 200); } }catch(e){}
+
+// ===================== ux18: notifiche push =====================
+const PUSH_URL = 'https://duewell.stefano-joppolo.workers.dev';
+const NTF_LS = 'dw-push-dev';
+const NTF_ANT = [{d: 0, t: 'Il giorno stesso'}, {d: 1, t: 'Il giorno prima'}, {d: 7, t: 'Una settimana prima'}];
+let ntfTimer = null, ntfBusy = false, ntfMsg = null;
+const ntfB64 = (buf) => { let s = ''; const b = new Uint8Array(buf); for(let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); };
+const ntfUnB64u = (str) => { const s = String(str).replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(s + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(bin, c => c.charCodeAt(0)); };
+function ntfPrefs(){ const p = settings.notifiche || {}; return {ora: Number.isInteger(p.ora) ? p.ora : 8, anticipi: Array.isArray(p.anticipi) ? p.anticipi : [0, 1, 7]}; }
+function ntfDev(){ let d = null; try{ d = JSON.parse(localStorage.getItem(NTF_LS) || 'null'); }catch(e){} if(!d || !d.id){ d = {id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^a-zA-Z0-9-]/g, ''), on: false}; ntfSaveDev(d); } return d; }
+function ntfSaveDev(d){ try{ localStorage.setItem(NTF_LS, JSON.stringify(d)); }catch(e){} }
+const ntfIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ntfStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const ntfSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+// chiave del dispositivo (AES-GCM, non esportabile) in IndexedDB: la usa anche sw.js per decifrare
+function ntfDb(){ return new Promise((res, rej) => { const r = indexedDB.open('duewell-push', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function ntfKey(create){
+  const db = await ntfDb();
+  const get = () => new Promise((res, rej) => { const t = db.transaction('kv').objectStore('kv').get('key'); t.onsuccess = () => res(t.result || null); t.onerror = () => rej(t.error); });
+  let k = await get();
+  if(!k && create){
+    k = await crypto.subtle.generateKey({name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+    await new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(k, 'key'); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  }
+  db.close(); return k;
+}
+async function ntfSeal(key, obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj)));
+  const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return ntfB64(out);
+}
+// scadenze dei prossimi mesi, stessa logica della Panoramica ma senza il limite di 8 voci
+function ntfCollect(){
+  const items = [], H = 70;
+  recurring.forEach(p => { if(p.stato === 'da_pagare' && p.scadenza){ const g = daysUntil(p.scadenza); if(g <= H) items.push({label: p.nome, giorni: g, tab: 'recurring'}); } });
+  contratti.forEach(c => {
+    if(c.dataFine){ const g = daysUntil(c.dataFine); if(g <= H) items.push({label: `${c.tipo} — contratto`, giorni: g, tab: 'contratti'}); }
+    if(c.dataDisdetta){ const g = daysUntil(c.dataDisdetta); if(g <= H) items.push({label: `${c.tipo} — disdetta`, giorni: g, tab: 'contratti'}); }
+  });
+  documenti.forEach(d => { if(d.dataScadenza){ const g = daysUntil(d.dataScadenza); if(g <= H) items.push({label: `${d.tipo} di ${d.intestatario}`, giorni: g, tab: 'documenti'}); } });
+  try{ ckUrgent(items); }catch(e){} try{ aqUrgent(items); }catch(e){}
+  return (visibleTabs ? items.filter(it => visibleTabs.includes(it.tab)) : items).filter(it => Number.isFinite(it.giorni) && it.giorni >= 0);
+}
+function ntfIso(off){ const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// un messaggio per giorno: «Oggi: …», «Domani: …», «Tra 7 giorni: …»
+function ntfPlan(){
+  const ant = ntfPrefs().anticipi, days = {};
+  ntfCollect().forEach(it => ant.forEach(a => {
+    const off = it.giorni - a; if(off < 0) return;
+    (days[off] = days[off] || {}); const w = a === 0 ? 'Oggi' : a === 1 ? 'Domani' : 'Tra ' + a + ' giorni';
+    (days[off][w] = days[off][w] || []); if(!days[off][w].includes(it.label)) days[off][w].push(it.label);
+  }));
+  const ordine = (w) => w === 'Oggi' ? 0 : w === 'Domani' ? 1 : 2 + parseInt(w.replace(/\D/g, ''), 10);
+  return Object.keys(days).map(Number).sort((a, b) => a - b).slice(0, 60).map(off => {
+    const grp = days[off], ws = Object.keys(grp).sort((a, b) => ordine(a) - ordine(b));
+    const n = ws.reduce((s, w) => s + grp[w].length, 0);
+    let body = ws.map(w => w + ': ' + grp[w].join(', ')).join('\n'); if(body.length > 380) body = body.slice(0, 377) + '…';
+    return {d: ntfIso(off), msg: {title: n === 1 ? 'Duewell · 1 scadenza' : 'Duewell · ' + n + ' scadenze', body, tag: 'duewell-' + ntfIso(off)}};
+  });
+}
+async function ntfApi(path, body){
+  const tok = await auth.currentUser.getIdToken();
+  const r = await fetch(PUSH_URL + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok}, body: JSON.stringify(body)});
+  let j = {}; try{ j = await r.json(); }catch(e){}
+  if(!r.ok) throw new Error(j.errore || ('errore ' + r.status));
+  return j;
+}
+async function ntfSync(force){
+  const dev = ntfDev(); if(!dev.on || !ntfSupported() || !auth.currentUser) return;
+  const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+  if(!sub){ dev.on = false; ntfSaveDev(dev); ntfRefreshUi(); return; }
+  const key = await ntfKey(false); if(!key){ dev.on = false; ntfSaveDev(dev); ntfRefreshUi(); return; }
+  const plan = ntfPlan(), p = ntfPrefs();
+  const firma = JSON.stringify([plan.map(x => [x.d, x.msg.body]), p.ora, sub.endpoint]);
+  if(!force && dev.firma === firma && Date.now() - (dev.quando || 0) < 6 * 86400000) return;
+  const items = []; for(const x of plan) items.push({d: x.d, c: await ntfSeal(key, x.msg)});
+  await ntfApi('/subscribe', {deviceId: dev.id, subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Rome', hour: p.ora, items, label: (ntfIOS() ? 'iPhone/iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer')});
+  dev.firma = firma; dev.quando = Date.now(); ntfSaveDev(dev);
+}
+function ntfSchedule(){ clearTimeout(ntfTimer); ntfTimer = setTimeout(() => { ntfSync(false).catch(e => console.warn('notifiche: aggiornamento non riuscito', e)); }, 4000); }
+async function ntfEnable(){
+  if(ntfBusy) return; ntfBusy = true;
+  try{
+    // il permesso va chiesto subito, dentro il tocco (iPhone lo richiede)
+    const perm = await Notification.requestPermission();
+    if(perm !== 'granted'){ ntfMsg = {ko: true, t: perm === 'denied' ? 'Le notifiche sono bloccate per Duewell: riattivale dalle impostazioni del telefono o del browser.' : 'Permesso non concesso.'}; return; }
+    const reg = await navigator.serviceWorker.ready;
+    const r = await fetch(PUSH_URL + '/vapid'); const {publicKey} = await r.json();
+    let sub = await reg.pushManager.getSubscription();
+    if(sub){ const k = sub.options && sub.options.applicationServerKey; if(k && ntfB64(k) !== ntfB64(ntfUnB64u(publicKey))){ await sub.unsubscribe(); sub = null; } }
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: ntfUnB64u(publicKey)});
+    await ntfKey(true);
+    const dev = ntfDev(); dev.on = true; dev.firma = ''; ntfSaveDev(dev);
+    await ntfSync(true);
+    ntfMsg = {t: 'Notifiche attive su questo dispositivo.'};
+  }catch(e){ console.error(e); ntfMsg = {ko: true, t: 'Non sono riuscito ad attivarle: ' + (e.message || e)}; }
+  finally{ ntfBusy = false; ntfRefreshUi(); }
+}
+async function ntfDisable(){
+  if(ntfBusy) return; ntfBusy = true;
+  const dev = ntfDev();
+  try{ await ntfApi('/unsubscribe', {deviceId: dev.id}); }catch(e){ console.warn(e); }
+  try{ const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(e){}
+  dev.on = false; dev.firma = ''; ntfSaveDev(dev); ntfMsg = {t: 'Notifiche disattivate su questo dispositivo.'};
+  ntfBusy = false; ntfRefreshUi();
+}
+async function ntfTest(){
+  if(ntfBusy) return; ntfBusy = true;
+  try{
+    const key = await ntfKey(false), dev = ntfDev();
+    await ntfSync(true);
+    await ntfApi('/test', {deviceId: dev.id, c: await ntfSeal(key, {title: 'Duewell', body: 'Le notifiche funzionano ✓', tag: 'duewell-prova'})});
+    ntfMsg = {t: 'Prova inviata: dovrebbe arrivare entro qualche secondo.'};
+  }catch(e){ console.error(e); ntfMsg = {ko: true, t: 'Prova non riuscita: ' + (e.message || e)}; }
+  finally{ ntfBusy = false; ntfRefreshUi(); }
+}
+function ntfHtml(){
+  const dev = ntfDev(), p = ntfPrefs();
+  let st, cls = '', act = '';
+  if(!ntfSupported() && ntfIOS() && !ntfStandalone()){ st = 'Su iPhone servono due passi'; cls = 'warn'; act = '<p class="ntf-help">1. Nel browser tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b> (vale per Safari e per Edge).<br>2. Apri Duewell <b>dall\'icona</b> sulla schermata Home e torna qui per attivare le notifiche.</p>'; }
+  else if(!ntfSupported()){ st = 'Questo browser non supporta le notifiche'; cls = 'warn'; act = '<p class="ntf-help">Prova con Chrome, Edge o Safari aggiornati.</p>'; }
+  else if(Notification.permission === 'denied'){ st = 'Notifiche bloccate per Duewell'; cls = 'warn'; act = '<p class="ntf-help">Riattivale dalle impostazioni del telefono (iPhone: Impostazioni → Notifiche → Duewell) o del browser, poi torna qui.</p>'; }
+  else if(dev.on){ st = 'Attive su questo dispositivo'; cls = 'on'; act = '<div class="ntf-row"><button type="button" class="btn small" data-ntf="test">Invia una prova</button><button type="button" class="btn small ghost" data-ntf="off">Disattiva qui</button></div>'; }
+  else { st = 'Non attive su questo dispositivo'; act = '<div class="ntf-row"><button type="button" class="btn small primary" data-ntf="on">Attiva su questo dispositivo</button></div>'; }
+  const ore = Array.from({length: 17}, (_, i) => i + 6).map(o => `<option value="${o}"${o === p.ora ? ' selected' : ''}>${String(o).padStart(2, '0')}:00</option>`).join('');
+  const ant = NTF_ANT.map(a => `<label><input type="checkbox" data-ntf-ant="${a.d}"${p.anticipi.includes(a.d) ? ' checked' : ''}> ${a.t}</label>`).join('');
+  return `<div class="ntf-box">
+    <div class="ntf-st ${cls}"><i></i><span>${st}</span></div>
+    ${act}
+    ${ntfMsg ? `<p class="ntf-msg ${ntfMsg.ko ? 'ko' : 'ok'}">${escHtml(ntfMsg.t)}</p>` : ''}
+    <div><p class="form-section-title" style="margin:0 0 8px">A che ora</p><div class="ntf-row"><select data-ntf-ora aria-label="Ora delle notifiche">${ore}</select></div></div>
+    <div><p class="form-section-title" style="margin:0 0 8px">Quando avvisarti di una scadenza</p><div class="ntf-row">${ant}</div></div>
+    <p class="ntf-help">Arrivano anche con l'app chiusa, una volta al giorno, solo se c'è qualcosa in scadenza (pagamenti, contratti, documenti, check-up, garanzie). Ora e anticipi valgono per tutti i tuoi dispositivi; l'attivazione va fatta su ognuno. Il testo è cifrato sul dispositivo: il server non lo può leggere.</p>
+  </div>`;
+}
+function ntfSum(){ const d = ntfDev(); return (d.on ? 'Attive qui' : 'Non attive qui') + ' · ' + String(ntfPrefs().ora).padStart(2, '0') + ':00'; }
+function ntfInject(){
+  const el = document.getElementById('panel-impostazioni'); if(!el || el.querySelector('.acc[data-k="notifiche"]')) return;
+  const grp = document.createElement('div'); grp.className = 'set-grp'; grp.textContent = 'Telefono';
+  const a = document.createElement('div'); a.className = 'acc' + (accOpen === 'notifiche' ? ' open' : ''); a.dataset.k = 'notifiche';
+  a.innerHTML = `<button type="button" class="acc-h" aria-expanded="${accOpen === 'notifiche'}"><span class="acc-ic"><span class="ic-col" style="--c:#2F5BEA">🔔</span></span><span class="acc-t"><b>Notifiche sul telefono</b><span>${escHtml(ntfSum())}</span></span><span class="acc-ch">▸</span></button><div class="acc-b">${ntfHtml()}</div>`;
+  const ref = [...el.querySelectorAll(':scope > .set-grp')].find(g => g.textContent.trim() === 'Dati');
+  if(ref){ el.insertBefore(grp, ref); el.insertBefore(a, ref); } else { el.appendChild(grp); el.appendChild(a); }
+}
+function ntfRefreshUi(){
+  const a = document.querySelector('#panel-impostazioni .acc[data-k="notifiche"]'); if(!a) return;
+  const b = a.querySelector('.acc-b'); if(b) b.innerHTML = ntfHtml();
+  const s = a.querySelector('.acc-t > span'); if(s) s.textContent = ntfSum();
+}
+{
+  const _ns = normalizeSettings;
+  normalizeSettings = function(raw){
+    const d = _ns.apply(this, arguments);
+    const n = raw && raw.notifiche;
+    if(n && typeof n === 'object'){
+      const ora = parseInt(n.ora, 10), ant = Array.isArray(n.anticipi) ? n.anticipi.map(Number).filter(x => [0, 1, 7].includes(x)) : [0, 1, 7];
+      d.notifiche = {ora: ora >= 0 && ora <= 23 ? ora : 8, anticipi: [...new Set(ant)].sort((x, y) => x - y)};
+    }
+    return d;
+  };
+  const _ri = renderImpostazioni;
+  renderImpostazioni = function(){ const r = _ri.apply(this, arguments); try{ ntfInject(); }catch(e){ console.error(e); } return r; };
+  const _rp = renderPanoramica;
+  renderPanoramica = function(){ const r = _rp.apply(this, arguments); if(ntfDev().on) ntfSchedule(); return r; };
+}
+document.getElementById('panel-impostazioni').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ntf]'); if(!b) return;
+  ntfMsg = null; const a = b.dataset.ntf;
+  if(a === 'on') ntfEnable(); else if(a === 'off') ntfDisable(); else if(a === 'test') ntfTest();
+});
+document.getElementById('panel-impostazioni').addEventListener('change', async (e) => {
+  const t = e.target;
+  if(!t.matches('[data-ntf-ora],[data-ntf-ant]')) return;
+  const p = ntfPrefs();
+  if(t.matches('[data-ntf-ora]')) p.ora = parseInt(t.value, 10);
+  else { const d = parseInt(t.dataset.ntfAnt, 10); p.anticipi = t.checked ? [...new Set([...p.anticipi, d])].sort((x, y) => x - y) : p.anticipi.filter(x => x !== d); }
+  settings.notifiche = p;
+  try{ await saveSettings(); }catch(err){ console.error(err); }
+  const s = document.querySelector('#panel-impostazioni .acc[data-k="notifiche"] .acc-t > span'); if(s) s.textContent = ntfSum();
+  if(ntfDev().on) ntfSync(true).catch(err => console.warn(err));
+});
+// ===================== fine ux18 =====================
+
 onAuthStateChanged(auth, async (user) => {
   try{ if(user) localStorage.setItem('dw-logged', '1'); else localStorage.removeItem('dw-logged'); }catch(e){}
   if(user){
