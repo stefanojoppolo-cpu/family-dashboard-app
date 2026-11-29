@@ -8521,6 +8521,90 @@ document.getElementById('panel-impostazioni').addEventListener('change', async (
 });
 // ===================== fine ux18 =====================
 
+
+// ===================== ux19: Google Drive collegato in modo permanente =====================
+const GLINK_KEY = 'google-link';
+let gLink = null, gBusy = false;
+async function gLoad(){ try{ const r = await storageAdapter.get(GLINK_KEY, false); const v = r && r.value ? JSON.parse(r.value) : null; gLink = v && v.rt ? v : null; }catch(e){ gLink = null; } }
+async function gSave(v){ gLink = v; await storageAdapter.set(GLINK_KEY, v ? JSON.stringify(v) : '', false); }
+async function gApi(path, body){
+  const tok = await auth.currentUser.getIdToken();
+  const r = await fetch(PUSH_URL + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok}, body: JSON.stringify(body)});
+  let j = {}; try{ j = await r.json(); }catch(e){}
+  if(!r.ok){ const e = new Error(j.errore || ('errore ' + r.status)); e.codice = j.codice || ''; e.stato = r.status; throw e; }
+  return j;
+}
+// apre la finestra di Google (da chiamare dentro un clic) e salva la chiave di rinnovo
+function gConnect(){
+  return new Promise((res, rej) => {
+    if(!(window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.initCodeClient)) return rej(new Error('Gli strumenti di Google non sono ancora pronti. Riprova tra un istante.'));
+    const cc = google.accounts.oauth2.initCodeClient({client_id: drvCfg.clientId, scope: DRV_SCOPE, ux_mode: 'popup', select_account: true,
+      callback: async (r) => {
+        if(!r || !r.code) return rej(new Error((r && r.error) || 'consenso negato'));
+        try{
+          const j = await gApi('/google/exchange', {code: r.code});
+          if(j.riprova) return res('riprova');
+          drvTok = j.access_token; drvExp = Date.now() + (+j.expires_in || 3600) * 1000;
+          await gSave({rt: j.refresh_token, da: new Date().toISOString().slice(0, 10)});
+          res('ok');
+        }catch(e){ rej(e); }
+      },
+      error_callback: (e) => rej(new Error((e && e.type) === 'popup_closed' ? 'finestra chiusa' : ((e && e.type) || 'finestra chiusa')))});
+    cc.requestCode();
+  });
+}
+async function gDisconnect(){
+  const rt = gLink && gLink.rt;
+  if(rt){ try{ await gApi('/google/revoke', {token: rt}); }catch(e){ console.warn(e); } }
+  drvTok = ''; drvExp = 0;
+  await gSave(null);
+}
+{
+  const _dt = driveToken;
+  driveToken = async function(){
+    if(drvTok && Date.now() < drvExp - 60000) return drvTok;
+    if(gLink && gLink.rt && auth.currentUser){
+      try{
+        const j = await gApi('/google/refresh', {refresh_token: gLink.rt});
+        drvTok = j.access_token; drvExp = Date.now() + (+j.expires_in || 3600) * 1000; return drvTok;
+      }catch(e){
+        console.warn('Google: rinnovo non riuscito', e);
+        if(e.stato === 401){ try{ await gSave(null); }catch(x){} showNotice('Il collegamento con Google Drive è scaduto: ricollegalo da Impostazioni.'); }
+      }
+    }
+    return _dt.apply(this, arguments);
+  };
+  const _ld = loadData;
+  loadData = async function(){ await _ld.apply(this, arguments); await gLoad(); };
+  const _dsh = driveSettingsHtml;
+  driveSettingsHtml = function(){
+    let html = _dsh.apply(this, arguments);
+    if(!drvOk()) return html;
+    const extra = gLink
+      ? '<span class="st-pill ok">Collegato sempre</span><button type="button" class="btn ghost small" data-glink="off">Scollega</button>'
+      : '<button type="button" class="btn primary small" data-glink="on">Collega una volta per tutte</button>';
+    const note = gLink ? '' : '<p class="ntf-help" style="margin:8px 0 0">Collegalo una volta: Duewell non ti chiederà più l\'accesso a Google, su nessun dispositivo.</p>';
+    html = html.replace('<span class="st-pill ok">Collegato</span>', gLink ? '' : '<span class="st-pill ok">Disponibile</span>');
+    html = html.replace('<button type="button" class="btn ghost small" data-drv="test">Prova</button>', extra + '<button type="button" class="btn ghost small" data-drv="test">Prova</button>');
+    return html.replace(/<\/div>$/, note + '</div>');
+  };
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-glink]'); if(!b || gBusy) return;
+  gBusy = true; b.disabled = true;
+  try{
+    if(b.dataset.glink === 'on'){
+      const r = await gConnect();
+      if(r === 'riprova') showNotice('Google chiede di confermare ancora una volta: premi di nuovo «Collega una volta per tutte».');
+      else showNotice('Google Drive collegato: non ti verrà più chiesto l\'accesso.');
+    }else if(window.confirm('Scollegare Google Drive? I link ai file già salvati restano, ma per sceglierne di nuovi dovrai ricollegarlo.')){
+      await gDisconnect(); showNotice('Google Drive scollegato.');
+    }
+  }catch(err){ console.error(err); showNotice('Google Drive: ' + (err.message || err)); }
+  finally{ gBusy = false; try{ renderImpostazioni(); }catch(x){} }
+});
+// ===================== fine ux19 =====================
+
 onAuthStateChanged(auth, async (user) => {
   try{ if(user) localStorage.setItem('dw-logged', '1'); else localStorage.removeItem('dw-logged'); }catch(e){}
   if(user){
