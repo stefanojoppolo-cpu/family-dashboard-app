@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Duewell</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232F5BEA'/%3E%3Cstop offset='1' stop-color='%2312A594'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='5.5' fill='url(%23g)'/%3E%3Cg fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='7.6'/%3E%3Cpath d='M8.4 12.3l2.6 2.6 4.8-4.9'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=6">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#10253A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1190,6 +1190,30 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
 #panel-impostazioni .st-card > p.ntf-help{margin:0 !important;padding:0 16px 14px}
 .md-bd.ck-top{z-index:310}
 .md-modal.ck-top{z-index:320}
+
+/* ===== ux23 leggibilità, colori, cambio assicurazione ===== */
+:root{--gold:#975700;--teal:#177A4D;--stamp:#B42318}
+@media(min-width:761px){
+  #medical-table th,#medical-table td{padding-left:8px;padding-right:8px}
+  #medical-table td:first-child,#medical-table th:first-child{width:34px;padding-left:6px;padding-right:2px}
+  #medical-table .pill{font-size:11.5px;white-space:normal;line-height:1.25}
+}
+@media(min-width:761px) and (max-width:1500px){
+  #medical-table td[data-label="Richiedente"] .who{font-size:0;gap:0}
+  #medical-table td[data-label="Richiedente"] .who .av{font-size:12px}
+}
+.sum-more{display:none}
+@media(max-width:760px){
+  #summary.sum-fold:not(.sum-open) > .summary-item:not(.sum-key){display:none !important}
+  .sum-more{display:block;grid-column:1/-1;border:1px dashed var(--line);background:transparent;border-radius:12px;padding:10px;font:inherit;font-weight:700;font-size:13.5px;color:var(--accent);cursor:pointer;min-height:44px}
+  body:not([data-tab="panoramica"]) #hdr-av,body:not([data-tab="panoramica"]) #app-title,body:not([data-tab="panoramica"]) #hdr-sub,body:not([data-tab="panoramica"]) .hdr-logo{display:none !important}
+}
+.pag-cambio{margin:2px 0 12px 26px;font-size:13px}
+.pag-cambio .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.pag-cambio label{display:block;font-size:11.5px;color:var(--ink-soft);margin-bottom:3px}
+.pag-cambio input{width:100%;box-sizing:border-box}
+.pag-cambio .pc-note{margin:6px 0 0;color:var(--ink-soft);font-size:12.5px}
+@media(max-width:640px){.pag-cambio{margin-left:0}.pag-cambio .pc-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1224,7 +1248,7 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
   <p class="sub">Bastano pochi secondi. Potrai cambiare tutto più tardi dalla scheda Impostazioni.</p>
   <div class="blk"><h4>Quali schede vuoi usare?</h4><div id="welcome-moduli"></div></div>
   <div class="blk" id="welcome-sanita-blk"><h4>Chi ti rimborsa le spese mediche?</h4>
-    <p style="margin:0 0 8px;font-size:12.5px;color:var(--ink-soft);">Scrivi un nome per riga: fondo sanitario, assicurazione, datore di lavoro… In Sanità integrativa avrai una colonna per ciascuno, dove segui lo stato di ogni richiesta e quanto ti hanno rimborsato. Mettili nell'ordine in cui di solito invii le richieste. Se non ricevi rimborsi, lascia un solo nome, ad esempio «Assicurazione».</p>
+    <p style="margin:0 0 8px;font-size:12.5px;color:var(--ink-soft);">Scrivi un nome per riga: fondo sanitario, assicurazione, datore di lavoro… In Spese mediche avrai una colonna per ciascuno, dove segui lo stato di ogni richiesta e quanto ti hanno rimborsato. Mettili nell'ordine in cui di solito invii le richieste. Se non ricevi rimborsi, lascia un solo nome, ad esempio «Assicurazione».</p>
     <textarea id="welcome-pagatori" rows="2" placeholder="es.&#10;Fondo sanitario&#10;Assicurazione">Assicurazione</textarea></div>
   <div class="blk"><h4>Chi fa parte della famiglia? (facoltativo)</h4>
     <p style="margin:0 0 8px;font-size:12.5px;color:var(--ink-soft);">Un nome per riga. Li ritroverai come scelte rapide quando inserisci spese, documenti e detrazioni.</p>
@@ -1281,7 +1305,7 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
     <div class="side-brand"><div class="logo-c" id="side-logo"></div><div class="sb-t"><span id="side-name">Duewell</span><small id="side-fam"></small></div></div>
     <button class="tab-btn active" data-tab="panoramica"><span class="ic-col" style="--c:#64748B">🏠</span>Panoramica</button>
     <button class="tab-btn" data-tab="recurring"><span class="ic-col" style="--c:#2F5BEA;color:#2F5BEA"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h3"/></svg></span>Pagamenti ricorrenti</button>
-    <button class="tab-btn" data-tab="medical"><span class="ic-col" style="--c:#E5484D">🩺</span>Sanità integrativa</button>
+    <button class="tab-btn" data-tab="medical"><span class="ic-col" style="--c:#E5484D">🩺</span>Spese mediche</button>
     <button class="tab-btn" data-tab="checkup"><span class="ic-col" style="--c:#12A594">🗓️</span>Check-up e visite</button>
     <button class="tab-btn" data-tab="acquisti"><span class="ic-col" style="--c:#F76B15">🛍️</span>Acquisti e garanzie</button><button class="tab-btn" data-tab="bilancio"><span class="ic-col" style="--c:#F5A524">📊</span>Bilancio annuale</button>
     <button class="tab-btn" data-tab="contratti"><span class="ic-col dk" style="--c:#3E63DD">📑</span>Contratti a scadenza</button>
@@ -1331,7 +1355,7 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
       </div>
       <div class="rp-pv"><div class="rp-head"><div><h3 id="rp-pv-t">Anteprima</h3><p>Si aggiorna mentre scegli</p></div></div><div id="rp-pv"></div></div>
     </div></div>
-    <div class="rp-drawer" id="rp-drawer"><button type="button" class="btn ghost small" id="rp-d-close" style="float:right">Chiudi</button><h2 id="rp-d-t"></h2><p class="doc-ref" id="rp-d-s" style="margin:0 0 10px"></p><div id="rp-d-l"></div><button type="button" class="btn ghost small" id="rp-d-go" style="margin-top:14px"></button></div>
+    <div class="rp-drawer" id="rp-drawer"><button type="button" class="btn ghost small" id="rp-d-close" style="float:right">Chiudi</button><h2 id="rp-d-t"></h2><p class="doc-ref" id="rp-d-s" style="margin:0 0 10px"></p><div id="rp-d-l"></div><button type="button" class="btn ghost small" id="rp-d-go" aria-label="Apri le voci" style="margin-top:14px"></button></div>
   </section>
 
   <section class="panel" id="panel-impostazioni"></section>
@@ -1920,11 +1944,11 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
     <div class="form-section" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line);">
       <p class="form-section-title">🧾 Modulo per il commercialista</p>
       <p style="font-size:13px;color:var(--ink-soft);margin:0 0 12px;">
-        Combina automaticamente i rimborsi di sanità integrativa non rimborsati con le voci detraibili aggiunte qui sopra, per l'anno scelto.
+        Unisce la parte non rimborsata delle spese mediche concluse con le voci aggiunte qui sopra, per l'anno scelto. Le spese ancora in attesa di rimborso entrano quando la pratica si chiude.
       </p>
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
         <label style="margin-right:4px;">Anno</label>
-        <select id="commercialista-anno" style="padding:6px 9px;">
+        <select id="commercialista-anno" aria-label="Anno del modulo per il commercialista" style="padding:6px 9px;">
           <option value="">Tutti gli anni</option>
         </select>
         <button type="button" class="btn" id="commercialista-genera">Genera</button>
@@ -2003,7 +2027,7 @@ let detrazioni = [];
 const KEY_SETTINGS = "settings";
 const KEY_MEDICAL_BACKUP = "medical-expenses-pre-fase2";
 const MODULI_IDS = ['recurring','medical','checkup','acquisti','bilancio','contratti','documenti','detrazioni'];
-const MODULI_DEFAULT_NOMI = {recurring:'Pagamenti ricorrenti', medical:'Sanità integrativa', checkup:'Check-up e visite', acquisti:'Acquisti e garanzie', bilancio:'Bilancio annuale', contratti:'Contratti a scadenza', documenti:'Documenti personali', detrazioni:'Detrazioni fiscali'};
+const MODULI_DEFAULT_NOMI = {recurring:'Pagamenti ricorrenti', medical:'Spese mediche', checkup:'Check-up e visite', acquisti:'Acquisti e garanzie', bilancio:'Bilancio annuale', contratti:'Contratti a scadenza', documenti:'Documenti personali', detrazioni:'Detrazioni fiscali'};
 const ELENCHI_DEF = {
   persone: {titolo:'Persone', hint:'Compaiono come suggerimento in Sanità (richiedente), Documenti (intestatario) e Detrazioni (intestatario).', default:[]},
   prestazioni: {titolo:'Prestazioni sanitarie', hint:'Suggerimenti per il campo Prestazione.', default:['Visita specialistica','Esami del sangue','Visita dentistica','Fisioterapia','Farmaci']},
@@ -2095,7 +2119,7 @@ function normalizeSettings(raw){
       if(m.on === false) d.moduli[id].on = false;
     }
   });
-  MODULI_IDS.forEach(id => { d.moduli[id].nome = (id === 'medical' && d.senzaPagatori) ? 'Spese sanitarie' : MODULI_DEFAULT_NOMI[id]; });
+  MODULI_IDS.forEach(id => { d.moduli[id].nome = (id === 'medical' && d.senzaPagatori) ? 'Spese mediche' : MODULI_DEFAULT_NOMI[id]; });
   if(raw.report && Array.isArray(raw.report.charts)){
     d.report.charts = raw.report.charts.filter(x => x && typeof x === 'object' && typeof x.id === 'string' && ['med', 'bil'].includes(x.src) && ['bar', 'hbar', 'line', 'pie'].includes(x.type) && ['tot', 'rimb', 'resid', 'n', 'multi', 'giorni', 'e', 'u', 'r'].includes(x.meas) && ['mese', 'anno', 'persona', 'prestazione', 'pagatore', 'conto'].includes(x.grp))
       .slice(0, 40).map(x => ({id:x.id.slice(0, 30), t:String(x.t || '').slice(0, 60), src:x.src, meas:x.meas, grp:x.grp, stk:x.stk === 'persona' ? 'persona' : '', mod:x.mod === 'Diretta' || x.mod === 'Indiretta' ? x.mod : '', es:x.es === 'ok' || x.es === 'no' ? x.es : '', type:x.type, wide:x.wide === true}));
@@ -2706,7 +2730,7 @@ function renderRecurring(){
   const sorted = applySort(recurring, recurringSortValue, recurringSortKey, recurringSortDir);
   body.innerHTML = sorted.map(p => `
     <tr class="${rowClassRecurring(p)}" data-id="${p.id}">
-      <td data-label="Voce">${p.nome}${p.note ? `<br><span style="color:var(--ink-soft);font-size:12.5px">${p.note}</span>` : ''}</td>
+      <td data-label="Voce">${escHtml(p.nome)}${p.note ? `<br><span style="color:var(--ink-soft);font-size:12.5px">${escHtml(p.note)}</span>` : ''}</td>
       <td data-label="Scadenza">${fmtDate(p.scadenza)}</td>
       <td class="amount" data-label="Importo">${euro(p.importo)}</td>
       <td data-label="Ricorrenza">${recLabel(p)}</td>
@@ -2892,7 +2916,7 @@ function renderBilancio(){
     return `
     <tr data-id="${b.id}">
       <td data-label="Anno">${b.anno}</td>
-      <td data-label="Conto">${b.conto}</td>
+      <td data-label="Conto">${escHtml(b.conto)}</td>
       <td class="amount" data-label="Entrate">${euro(entrate)}</td>
       <td class="amount" data-label="Uscite">${euro(uscite)}</td>
       <td class="amount" data-label="Risparmio" style="color:${risparmio < 0 ? 'var(--stamp)' : 'var(--teal)'};font-weight:600;">${risparmio >= 0 ? '+' : ''}${euro(risparmio)}</td>
@@ -2994,7 +3018,7 @@ function renderContratti(){
     const rowCls = worstCls === 'overdue' ? 'row-overdue' : worstCls === 'soon' ? 'row-soon' : 'row-ok';
     return `
     <tr class="${rowCls}" data-id="${c.id}">
-      <td data-label="Tipo">${c.tipo}</td>
+      <td data-label="Tipo">${escHtml(c.tipo)}</td>
       <td data-label="Fornitore/Controparte">${c.controparte}</td>
       <td data-label="Riferimento">${c.riferimento || '—'}</td>
       <td data-label="Inizio">${fmtDate(c.dataInizio)}</td>
@@ -3002,7 +3026,7 @@ function renderContratti(){
       <td data-label="Limite disdetta">${c.dataDisdetta ? fmtDate(c.dataDisdetta) : '—'}</td>
       <td class="amount" data-label="Canone mensile">${c.canone ? euro(c.canone) : '—'}</td>
       <td class="amount" data-label="Prezzo unitario">${c.prezzoUnitario ? `${c.prezzoUnitario.toString().replace('.',',')} €/${c.unitaMisura || '?'}` : '—'}</td>
-      <td data-label="Note">${c.note || '—'}</td>
+      <td data-label="Note">${escHtml(c.note || '—')}</td>
       <td data-label="Stato contratto">${statoC ? `<span class="badge ${statoC.cls}">${statoC.label}</span>` : '—'}</td>
       <td data-label="Stato disdetta">${statoD ? `<span class="badge ${statoD.cls}">${statoD.label}</span>` : '—'}</td>
       <td>
@@ -3091,13 +3115,13 @@ function renderDocumenti(){
     const rowCls = stato.cls === 'overdue' ? 'row-overdue' : stato.cls === 'soon' ? 'row-soon' : 'row-ok';
     return `
     <tr class="${rowCls}" data-id="${d.id}">
-      <td data-label="Tipo">${d.tipo}</td>
-      <td data-label="Intestatario">${d.intestatario}</td>
-      <td data-label="Numero">${d.numero || '—'}</td>
+      <td data-label="Tipo">${escHtml(d.tipo)}</td>
+      <td data-label="Intestatario">${escHtml(d.intestatario)}</td>
+      <td data-label="Numero">${escHtml(d.numero || '—')}</td>
       <td data-label="Ente rilascio">${d.enteRilascio || '—'}</td>
       <td data-label="Rilascio">${d.dataRilascio ? fmtDate(d.dataRilascio) : '—'}</td>
       <td data-label="Scadenza">${d.dataScadenza ? fmtDate(d.dataScadenza) : '—'}</td>
-      <td data-label="Note">${d.note || '—'}</td>
+      <td data-label="Note">${escHtml(d.note || '—')}</td>
       <td data-label="Documento">${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">Apri ↗</a>` : '—'}</td>
       <td data-label="Stato"><span class="badge ${stato.cls}">${stato.label}</span></td>
       <td>
@@ -3120,7 +3144,7 @@ function renderDocumenti(){
         <p style="margin:0 0 10px;font-size:13px;color:var(--ink-soft);">Rinnovo — aggiorna i dati del nuovo documento; il resto (tipo, intestatario, ente, note) resta invariato.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
           <label style="font-size:13px;">Nuovo numero</label>
-          <input type="text" id="renew-numero-${d.id}" value="${d.numero || ''}" style="width:170px;">
+          <input type="text" id="renew-numero-${d.id}" value="${escHtml(d.numero || '')}" style="width:170px;">
           <label style="font-size:13px;margin-left:8px;">Nuovo link al documento</label>
           <input type="url" id="renew-link-${d.id}" value="${d.link || ''}" style="flex:1;min-width:220px;">
         </div>
@@ -3176,7 +3200,7 @@ function refreshDetrazioniFilterOptions(){
   // Popola anche il selettore anno del modulo commercialista, unendo gli anni di spese mediche e detrazioni
   const selCommAnno = document.getElementById('commercialista-anno');
   const currentCommAnno = selCommAnno.value;
-  const anniMedical = medical.map(m => (m.dataDocumento||'').slice(0,4)).filter(Boolean);
+  const anniMedical = medical.filter(m => !m.bozza).map(m => (m.dataDocumento||'').slice(0,4)).filter(Boolean);
   const anniTutti = [...new Set([...anni, ...anniMedical])].sort().reverse();
   selCommAnno.innerHTML = `<option value="">Tutti gli anni</option>` + anniTutti.map(a => `<option value="${a}">${a}</option>`).join('');
   if(anniTutti.includes(currentCommAnno)) selCommAnno.value = currentCommAnno;
@@ -3205,11 +3229,11 @@ function renderDetrazioni(){
     totImporto += Number(d.importo) || 0;
     return `
     <tr data-id="${d.id}">
-      <td data-label="Categoria">${d.categoria}</td>
-      <td data-label="Intestatario">${d.intestatario}</td>
+      <td data-label="Categoria">${escHtml(d.categoria)}</td>
+      <td data-label="Intestatario">${escHtml(d.intestatario)}</td>
       <td data-label="Data">${d.data ? fmtDate(d.data) : '—'}</td>
       <td class="amount" data-label="Importo">${euro(d.importo)}</td>
-      <td data-label="Note">${d.note || '—'}</td>
+      <td data-label="Note">${escHtml(d.note || '—')}</td>
       <td>
         <div class="row-actions">
           ${d.id === confirmingDetrazioneDeleteId ? `
@@ -3609,7 +3633,7 @@ function renderImpostazioni(){
   const moduliHtml = MODULI_IDS.map(id => `
     <div class="set-row">
       <label class="chk"><input type="checkbox" data-set-modulo-on="${id}" ${V.moduli[id].on ? 'checked' : ''}> Attivo</label>
-      <b style="flex:1;font-size:14px">${escHtml(id === 'medical' && !V.pagatori.length ? 'Spese sanitarie' : MODULI_DEFAULT_NOMI[id])}</b>
+      <b style="flex:1;font-size:14px">${escHtml(id === 'medical' && !V.pagatori.length ? 'Spese mediche' : MODULI_DEFAULT_NOMI[id])}</b>
     </div>`).join('');
   const elenchiHtml = Object.keys(ELENCHI_DEF).map(k => `
     <div class="set-card">
@@ -3632,7 +3656,7 @@ function renderImpostazioni(){
       <h3>${escHtml(V.moduli.medical.nome)}</h3>
       <h3 style="margin:10px 0 4px;font-size:13.5px;">Pagatori dei rimborsi</h3>
       <label class="nop-row" id="nopag-row"><input type="checkbox" id="nopag-on" ${V.pagatori.length ? '' : 'checked'}><span><b>Non ricevo rimborsi</b><br><small>Tengo solo l'elenco delle spese sanitarie da portare in detrazione. Si possono riattivare i pagatori quando vuoi: i rimborsi già registrati restano.</small></span></label>
-      <p class="hint">Chi ti rimborsa le spese mediche: fondo sanitario, assicurazione, datore di lavoro… Ognuno diventa una colonna in Sanità integrativa, dove segui lo stato di ogni richiesta e l'importo rimborsato. Mettili nell'ordine in cui di solito invii le richieste. Ne basta uno; puoi aggiungerne altri e dare a ciascuno il nome che vuoi. Il residuo da portare in detrazione si calcola dopo tutti i rimborsi.</p>
+      <p class="hint">Chi ti rimborsa le spese mediche: fondo sanitario, assicurazione, datore di lavoro… Ognuno diventa una colonna in Spese mediche, dove segui lo stato di ogni richiesta e l'importo rimborsato. Mettili nell'ordine in cui di solito invii le richieste. Ne basta uno; puoi aggiungerne altri e dare a ciascuno il nome che vuoi. Il residuo da portare in detrazione si calcola dopo tutti i rimborsi.</p>
       ${V.pagatori.map((p, i) => p.quota > 0 ? '' : `
       <div class="set-row"><span style="width:18px;color:var(--ink-soft);">${V.pagatori.slice(0, i).filter(x => !(x.quota > 0)).length + 1}.</span>
         <input type="text" data-pag-i="${i}" value="${escHtml(p.nome)}" maxlength="40">
@@ -3738,7 +3762,7 @@ async function impSave(){
     await saveMedical();
   }
   settings.pagatori = norm.pagatori; settings.senzaPagatori = !norm.pagatori.length;
-  MODULI_IDS.forEach(id => { if(settings.moduli[id]) settings.moduli[id].nome = (id === 'medical' && settings.senzaPagatori) ? 'Spese sanitarie' : MODULI_DEFAULT_NOMI[id]; });
+  MODULI_IDS.forEach(id => { if(settings.moduli[id]) settings.moduli[id].nome = (id === 'medical' && settings.senzaPagatori) ? 'Spese mediche' : MODULI_DEFAULT_NOMI[id]; });
   settings.terzoStash = norm.pagatori.some(p => p.quota > 0) ? null : (impDraft.terzoStash !== undefined ? impDraft.terzoStash : settings.terzoStash) || null;
   settings.massimali = norm.pagatori.length ? norm.massimali : settings.massimali;
   if(pagCambiati) settings.dashboard.sezioni = settings.dashboard.sezioni.map(s => s.id === 'medical' ? {...s, box:[]} : s);
@@ -4280,7 +4304,7 @@ function ckBook(id){
     </div>
     <label class="ck-chk"><input type="checkbox" id="ck-ics"${c.prenotazione ? '' : ' checked'}> Scarica il file per il calendario (.ics) con promemoria <span class="ck-mut">· per Google Calendar usa il pulsante nella scheda</span>
       <select class="ck-in ck-in-s" id="ck-icsrem"><option value="-P1D">1 giorno prima</option><option value="-P2D">2 giorni prima</option><option value="-P7D">1 settimana prima</option><option value="-PT2H">2 ore prima</option></select></label>
-    <div class="ck-info"><b>Cosa succede quando salvi</b><br>${ckMedOn() ? '1. In Sanità integrativa nasce la riga «' + escHtml(c.tipo) + ' · ' + escHtml(c.persona) + '» in bozza: importo e fattura li inserisci dopo la visita.<br>' : ''}2. Il controllo passa a «Prenotata» e compare nel calendario.<br>3. Dopo la visita ti chiedo di confermarla e il prossimo controllo parte dalla data in cui l'hai fatta davvero.</div></div>
+    <div class="ck-info"><b>Cosa succede quando salvi</b><br>${ckMedOn() ? '1. In Spese mediche nasce la riga «' + escHtml(c.tipo) + ' · ' + escHtml(c.persona) + '» in bozza: importo e fattura li inserisci dopo la visita.<br>' : ''}2. Il controllo passa a «Prenotata» e compare nel calendario.<br>3. Dopo la visita ti chiedo di confermarla e il prossimo controllo parte dalla data in cui l'hai fatta davvero.</div></div>
     <div class="md-foot">${c.prenotazione ? `<button type="button" class="btn small ghost danger" data-ck="cancelbook" data-id="${c.id}" style="margin-right:auto">Annulla prenotazione</button>` : ''}<button type="button" class="btn small ghost" data-ck="close">Chiudi</button><button type="button" class="btn small primary" data-ck="savebook" data-id="${c.id}">Salva prenotazione</button></div>`);
 }
 function ckSpBox(spId, sedeId, fb){
@@ -4310,7 +4334,7 @@ async function ckSaveBook(id){
   const wantIcs = $ck('ics').checked, rem = $ck('icsrem').value;
   await saveMedical(); await saveCheckups(); ckClose(); renderAll();
   if(wantIcs) ckDownloadIcs(checkups.find(x => x.id === id), rem);
-  showNotice(med ? 'Prenotazione aggiornata.' : 'Prenotazione salvata. In Sanità integrativa trovi la riga in bozza da completare dopo la visita.', 'success');
+  showNotice(med ? 'Prenotazione aggiornata.' : 'Prenotazione salvata. In Spese mediche trovi la riga in bozza da completare dopo la visita.', 'success');
 }
 async function ckCancelBook(id){
   const c = checkups.find(x => x.id === id); if(!c || !c.prenotazione) return;
@@ -4336,7 +4360,7 @@ async function ckDoneSave(id){
   checkups = checkups.map(x => x.id !== id ? x : {...x, ultima: d, scad: '', prima: false, prenotazione: null, attivo: +x.cadenza > 0, storico: (x.storico || []).concat([{data: d, medId: p.medId || '', struttura: p.struttura || ''}])});
   await saveMedical(); await saveCheckups(); ckClose(); renderAll();
   const n = checkups.find(x => x.id === id), nx = ckDue(n);
-  showNotice(+c.cadenza > 0 && nx ? 'Fatto. Prossimo controllo: ' + ckFmt(nx) + '. Completa la spesa in Sanità integrativa.' : 'Visita completata. Completa la spesa in Sanità integrativa.', 'success');
+  showNotice(+c.cadenza > 0 && nx ? 'Fatto. Prossimo controllo: ' + ckFmt(nx) + '. Completa la spesa in Spese mediche.' : 'Visita completata. Completa la spesa in Spese mediche.', 'success');
 }
 // ----- .ics
 function ckIcs(ev){
@@ -4699,8 +4723,8 @@ function renderAcquisti(){
     <div class="ck-head-a"><button type="button" class="btn ghost" data-aq="import">Importa da file</button><button type="button" class="btn primary" data-aq="new">+ Nuovo acquisto</button></div></div>
     <div class="aq-kpi"><div><b>${acquisti.length}</b><span>Acquisti</span></div><div><b>${n('attiva') + n('scadenza')}</b><span>In garanzia</span></div><div class="${n('scadenza') ? 'warn' : ''}"><b>${n('scadenza')}</b><span>In scadenza</span></div><div><b>${n('scaduta')}</b><span>Scadute</span></div><div><b>${euro(spesa)}</b><span>Speso</span></div></div>
     <div class="aq-tools"><input class="ck-in" id="aq-search" type="search" placeholder="Cerca prodotto, marca, negozio…" value="${escHtml(aqQ)}">
-      <select class="ck-in" id="aq-cat"><option value="">Tutte le categorie</option>${cats.map(c => `<option${c === aqCat ? ' selected' : ''}>${escHtml(c)}</option>`).join('')}</select>
-      <select class="ck-in" id="aq-st"><option value="">Tutti gli stati</option>${Object.keys(AQ_PILL).map(k => `<option value="${k}"${k === aqSt ? ' selected' : ''}>${AQ_PILL[k][0]}</option>`).join('')}</select></div>
+      <select class="ck-in" id="aq-cat" aria-label="Categoria"><option value="">Tutte le categorie</option>${cats.map(c => `<option${c === aqCat ? ' selected' : ''}>${escHtml(c)}</option>`).join('')}</select>
+      <select class="ck-in" id="aq-st" aria-label="Stato della garanzia"><option value="">Tutti gli stati</option>${Object.keys(AQ_PILL).map(k => `<option value="${k}"${k === aqSt ? ' selected' : ''}>${AQ_PILL[k][0]}</option>`).join('')}</select></div>
     ${list.length ? `<div class="aq-list">${list.map(aqCard).join('')}</div>` : `<div class="ck-card"><div class="ck-empty">${acquisti.length ? 'Nessun acquisto corrisponde ai filtri.' : 'Ancora nessun acquisto. Premi «+ Nuovo acquisto»: basta il nome del prodotto e la data dello scontrino.'}</div></div>`}`;
 }
 // ---- scheda
@@ -4815,7 +4839,7 @@ document.addEventListener('change', (e) => { if(!e.target) return; if(e.target.i
 // ===== Configurazione guidata =====
 const WZ_MODS = {
   recurring: ['💳', 'Scadenze e pagamenti ricorrenti', 'Abbonamenti, bollette e rate con scadenza'],
-  medical: ['🩺', 'Spese mediche e rimborsi', 'Sanità integrativa: stato di ogni richiesta'],
+  medical: ['🩺', 'Spese mediche e rimborsi', 'Stato di ogni richiesta di rimborso'],
   checkup: ['🗓️', 'Check-up e visite', 'Controlli ricorrenti, prenotazioni, referti'],
   acquisti: ['🛍️', 'Acquisti e garanzie', 'Scontrini e scadenza della garanzia'],
   documenti: ['📄', 'Documenti personali', "Carta d'identità, patente… con scadenza"],
@@ -4860,7 +4884,7 @@ function wzBody(st){
   if(st === 'mods') return `<h2>${wz.rerun ? 'Cosa vuoi tenere sotto controllo?' : 'Benvenuto in Duewell! Cosa vuoi tenere sotto controllo?'}</h2><p class="sub">Scegli quello che ti serve. Potrai cambiare idea quando vuoi dalle Impostazioni.</p>
     <div class="wz-grid">${MODULI_IDS.map(id => { const m = WZ_MODS[id], on = wz.mods.has(id); return `<div class="wz-card ${on ? 'sel' : ''}" data-wz="mod" data-id="${id}" role="checkbox" aria-checked="${on}" tabindex="0">${wzIc(m[0], WZ_COL[id], id)}<div><b>${wzEsc(m[1])}</b><span>${wzEsc(m[2])}</span></div><i class="chk">${on ? '✓' : ''}</i></div>`; }).join('')}</div>`;
   if(st === 'persone') return `<h2>Chi fa parte della famiglia?</h2><p class="sub">Compariranno come scelte rapide quando inserisci spese, documenti e visite. Scrivi il nome con cui li chiami, te compreso.</p>${wzChips('persone', wz.persone)}`;
-  if(st === 'pagatori') return `<h2>Chi ti rimborsa le spese mediche?</h2><p class="sub">Ogni nome diventa una colonna in Sanità integrativa, dove segui lo stato di ogni richiesta. Mettili nell'ordine in cui di solito invii le pratiche.</p>${wzChips('pagatori', wz.pagatori, WZ_PAG_SUG)}<div class="wz-note">Non ricevi rimborsi? Non inserire nessun nome: avrai un semplice elenco di spese sanitarie da portare in detrazione. Potrai cambiare idea dalle Impostazioni.</div>`;
+  if(st === 'pagatori') return `<h2>Chi ti rimborsa le spese mediche?</h2><p class="sub">Ogni nome diventa una colonna in Spese mediche, dove segui lo stato di ogni richiesta. Mettili nell'ordine in cui di solito invii le pratiche.</p>${wzChips('pagatori', wz.pagatori, WZ_PAG_SUG)}<div class="wz-note">Non ricevi rimborsi? Non inserire nessun nome: avrai un semplice elenco di spese sanitarie da portare in detrazione. Potrai cambiare idea dalle Impostazioni.</div>`;
   if(st === 'tetti'){
     const pg = wz.rerun ? settings.pagatori.map(p => p.nome) : wz.pagatori;
     const esiste = (m) => wz.rerun && settings.massimali.some(x => (x.nome || '').toLowerCase() === m.nome.toLowerCase());
@@ -4904,7 +4928,7 @@ async function wzApplica(){
   Object.keys(wz.liste).forEach(k => { if(k !== 'persone') settings.elenchi[k] = wz.liste[k].slice(); });
   if(wz.mods.has('medical')){
     if(!wz.rerun && wz.pagatori.length){ settings.pagatori = wz.pagatori.map((n, i) => ({id: 'p' + (i + 1), nome: n})); settings.senzaPagatori = false; }
-    else if(!wz.rerun){ settings.pagatori = []; settings.senzaPagatori = true; if(settings.moduli.medical) settings.moduli.medical.nome = 'Spese sanitarie'; }
+    else if(!wz.rerun){ settings.pagatori = []; settings.senzaPagatori = true; if(settings.moduli.medical) settings.moduli.medical.nome = 'Spese mediche'; }
     WZ_MX.forEach(m => {
       const c = wz.mx[m.id]; if(!c.on) return;
       if(settings.massimali.some(x => (x.nome || '').toLowerCase() === m.nome.toLowerCase())) return;
@@ -5355,7 +5379,12 @@ dwRenderInstall();
       const rl = noPag() ? 'Da detrarre' : 'Residuo';
       const res = real.reduce((s, r) => s + num(txt(cell(r, rl))), 0);
       const open = real.filter(r => num(txt(cell(r, rl))) > 0).length;
-      h = noPag() ? '<small>Da detrarre</small><b>' + euro(res) + '</b><small>' + real.length + (real.length === 1 ? ' spesa' : ' spese') + (bz ? ' · ' + bz + (bz === 1 ? ' bozza' : ' bozze') : '') + '</small>' : '<small>Da incassare</small><b>' + euro(res) + '</b><small>' + open + (open === 1 ? ' pratica in corso' : ' pratiche in corso') + (bz ? ' · ' + bz + (bz === 1 ? ' bozza' : ' bozze') : '') + '</small>';
+      let inc = 0, nInc = 0, quo = 0;
+      if(!noPag()) real.forEach(r => { const m = medical.find(x => x.id === r.dataset.id); if(!m) return; const n = medicalRowNumbers(m);
+        const v = (!n.conclusa && !n.soloQuota) ? n.residuo : (n.soloQuota && n.prossimo ? n.daRichiedere : 0);
+        if(v > 0.004){ inc += v; if(n.soloQuota) quo += v; else nInc++; } });
+      const quT = quo > 0.004 ? ' · ' + euro(quo) + ' da chiedere a ' + escHtml(((settings.pagatori.find(p => p.quota > 0) || {}).nome) || 'terzi') : '';
+      h = noPag() ? '<small>Da detrarre</small><b>' + euro(res) + '</b><small>' + real.length + (real.length === 1 ? ' spesa' : ' spese') + (bz ? ' · ' + bz + (bz === 1 ? ' bozza' : ' bozze') : '') + '</small>' : '<small>Ancora da incassare</small><b>' + euro(inc) + '</b><small>' + nInc + (nInc === 1 ? ' pratica aperta' : ' pratiche aperte') + quT + (bz ? ' · ' + bz + (bz === 1 ? ' bozza' : ' bozze') : '') + '</small>';
     } else {
       const sc = rows.filter(r => r.classList.contains('row-overdue')).length, so = rows.filter(r => r.classList.contains('row-soon')).length;
       h = sc + so ? '<small>Da controllare</small><b>' + (sc + so) + '</b><small>' + sc + (sc === 1 ? ' scaduto' : ' scaduti') + ' · ' + so + ' in scadenza</small>' : '<small>Documenti</small><b>Tutto in regola</b><small>' + rows.length + (rows.length === 1 ? ' documento' : ' documenti') + '</small>';
@@ -5829,7 +5858,7 @@ document.getElementById('panel-impostazioni').addEventListener('change', (e) => 
 function detrSanOn(){ return settings.detrSan === undefined ? noPag() : !!settings.detrSan; }
 function detrSanRows(){
   if(!detrSanOn()) return [];
-  return medical.filter(m => !m.bozza).map(m => {
+  return medical.filter(m => !m.bozza).filter(m => { const n = medicalRowNumbers(m); return noPag() || n.conclusa || n.soloQuota; }).map(m => {
     const n = medicalRowNumbers(m);
     const tr = noPag() ? (m.tracciabile ? ' · tracciabile' : ' · tracciabilità non indicata') : '';
     return {id: 'med:' + m.id, categoria: 'Spese sanitarie', intestatario: escHtml(m.richiedente || ''), data: m.dataDocumento || '', importo: n.residuo, note: escHtml(m.descrizione || '') + tr};
@@ -6211,7 +6240,7 @@ function renderFormDocumentiList(){
   container.innerHTML = formDocumenti.map(doc => `
     <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:5px 8px;">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-soft);flex-shrink:0;"><path d="M6 2h9l5 5v15H6z"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
-      <a href="${doc.url}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">${doc.nome}</a>
+      <a href="${escHtml(doc.url)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">${escHtml(doc.nome)}</a>
       <button type="button" data-form-doc-id="${doc.id}" style="background:none;border:none;color:var(--stamp);cursor:pointer;padding:0;font-size:13px;line-height:1;" aria-label="Rimuovi documento">✕</button>
     </span>
   `).join('');
@@ -6267,14 +6296,16 @@ document.getElementById('medical-filter-documento').addEventListener('input', re
 function buildCommercialistaCSV(){
   const anno = document.getElementById('commercialista-anno').value;
 
-  const speseMediche = medical
-    .filter(m => !anno || (m.dataDocumento||'').slice(0,4)===anno)
+  const medAnno = medical.filter(m => !m.bozza && (!anno || (m.dataDocumento||'').slice(0,4)===anno));
+  const medAperte = noPag() ? [] : medAnno.map(m => medicalRowNumbers(m)).filter(n => !n.conclusa && !n.soloQuota && n.residuo > 0.004);
+  const speseMediche = medAnno
+    .filter(m => { const n = medicalRowNumbers(m); return noPag() || n.conclusa || n.soloQuota; })
     .map(m => {
-      const {totale, totPagato, residuo} = medicalRowNumbers(m);
-      const nonRimborsato = noPag() ? residuo : Math.max(0, totale - totPagato);
+      const {residuo} = medicalRowNumbers(m);
+      const nonRimborsato = residuo;
       return {
         data: m.dataDocumento,
-        categoria: 'Spese mediche',
+        categoria: 'Spese sanitarie',
         intestatario: m.richiedente || '',
         descrizione: m.descrizione || '',
         importo: nonRimborsato
@@ -6302,7 +6333,8 @@ function buildCommercialistaCSV(){
   const subtotaliRows = Object.keys(perCategoria).sort().map(cat => `;TOTALE ${cat};;;${euro(perCategoria[cat])}`);
 
   const totaleComplessivo = righe.reduce((s,r)=> s + r.importo, 0);
-  const csv = [header, ...rows, '', ...subtotaliRows, `;TOTALE COMPLESSIVO;;;${euro(totaleComplessivo)}`].join('\n');
+  const notaAperte = medAperte.length ? ['', `;Spese mediche ancora in attesa di rimborso (non incluse): ${medAperte.length} · fino a ${euro(medAperte.reduce((s, n) => s + n.residuo, 0))};;;`] : [];
+  const csv = [header, ...rows, '', ...subtotaliRows, `;TOTALE COMPLESSIVO;;;${euro(totaleComplessivo)}`, ...notaAperte].join('\n');
   return {csv, count: righe.length, totale: totaleComplessivo};
 }
 
@@ -6858,7 +6890,7 @@ document.getElementById('backup-export-btn').addEventListener('click', () => {
   }catch(e){
     console.error('Impossibile creare il link di download', e);
   }
-  document.getElementById('backup-feedback').textContent = `Backup generato: ${recurring.length} pagamenti, ${medical.length} voci di sanità integrativa, ${bilancio.length} bilanci, ${contratti.length} contratti, ${documenti.length} documenti, ${detrazioni.length} detrazioni. Copialo o scaricalo prima di pubblicare.`;
+  document.getElementById('backup-feedback').textContent = `Backup generato: ${recurring.length} pagamenti, ${medical.length} spese mediche, ${bilancio.length} bilanci, ${contratti.length} contratti, ${documenti.length} documenti, ${detrazioni.length} detrazioni. Copialo o scaricalo prima di pubblicare.`;
 });
 
 document.getElementById('backup-copy-btn').addEventListener('click', async () => {
@@ -6938,7 +6970,7 @@ document.getElementById('backup-import-btn').addEventListener('click', async () 
   if(parsed.checkup){ await saveCheckups(); await saveSpecialists(); }
   if(parsed.acquisti){ await saveAcquisti(); }
   renderAll();
-  showNotice(`Backup importato: ${recurring.length} pagamenti, ${medical.length} voci di sanità integrativa, ${bilancio.length} bilanci, ${contratti.length} contratti, ${documenti.length} documenti, ${detrazioni.length} detrazioni.`, 'success');
+  showNotice(`Backup importato: ${recurring.length} pagamenti, ${medical.length} spese mediche, ${bilancio.length} bilanci, ${contratti.length} contratti, ${documenti.length} documenti, ${detrazioni.length} detrazioni.`, 'success');
   feedback.textContent = 'Importazione completata.';
 });
 
@@ -8116,7 +8148,7 @@ function xlDownload(blob, name){
 }
 
 // ---- Dati di ogni scheda per l'esportazione ----
-const XL_TAB = {recurring:'Pagamenti ricorrenti', medical:'Sanità integrativa', acquisti:'Acquisti e garanzie', bilancio:'Bilancio annuale', contratti:'Contratti a scadenza', documenti:'Documenti personali', detrazioni:'Detrazioni fiscali'};
+const XL_TAB = {recurring:'Pagamenti ricorrenti', medical:'Spese mediche', acquisti:'Acquisti e garanzie', bilancio:'Bilancio annuale', contratti:'Contratti a scadenza', documenti:'Documenti personali', detrazioni:'Detrazioni fiscali'};
 const xlSort = (arr, fn, k, d) => (typeof applySort === 'function' && typeof fn === 'function') ? applySort(arr, fn, k, d) : arr;
 const xlStatoDays = (d, soon) => { if(!d) return ''; const g = daysUntil(d); return g < 0 ? 'Scaduto' : g <= soon ? 'In scadenza' : 'Valido'; };
 const xlLvLabel = (pill) => { const m = />([^<]+)</.exec(pill || ''); const t = m ? m[1].trim() : ''; return /^Rimborsato/.test(t) ? 'Rimborsato' : t; };
@@ -8712,7 +8744,7 @@ function imp2Reorg(el){
   const nOn = MODULI_IDS.filter(id => settings.moduli[id] && settings.moduli[id].on).length;
   const SEC = [
     {id:'famiglia', t:'Famiglia', s:((settings.profilo && settings.profilo.nome) || 'Famiglia') + ' · ' + nOn + ' schede attive', g:[['Chi siete', [acc.profilo, acc.famiglia]], ['Cosa usate', [acc.moduli, card('Configurazione guidata')]]]},
-    {id:'sanita', t:'Sanità', s:'Chi ti rimborsa e massimali', g:[['Rimborsi', [acc.rimborsi, acc.sanita]]]},
+    {id:'sanita', t:'Spese mediche', s:'Chi ti rimborsa e massimali', g:[['Rimborsi', [acc.rimborsi, acc.sanita]]]},
     {id:'notifiche', t:'Notifiche', s:(typeof ntfSum === 'function' ? ntfSum() : 'Telefono e avvisi'), g:[['Sul telefono', [acc.notifiche]], ['Nell\'app', [card('Avvisi all\'apertura')]]]},
     {id:'collegamenti', t:'Collegamenti', s:(() => { const c = [typeof gLink !== 'undefined' && gLink ? 'Google Drive' : '', typeof msLink !== 'undefined' && msLink ? 'OneDrive' : ''].filter(Boolean); return c.length ? c.join(' e ') + (c.length > 1 ? ' collegati' : ' collegato') : 'Google Drive, OneDrive, installazione'; })(), g:[['Archivi di file', [drvCard, msCard]], ['App', [card('Installazione')]]]},
     {id:'elenchi', t:'Elenchi', s:'Suggerimenti nei moduli', g:[['Suggerimenti quando scrivi', [acc.elenchi]]]},
@@ -9029,6 +9061,130 @@ document.addEventListener('click', async (e) => {
     finally{ b.disabled = false; }
   }
 });
+
+
+// ===== ux23 riquadri compatti, scheda attiva, cambio assicurazione da una data =====
+function dwTabSync(){ const a = document.querySelector('.tab-btn.active'); document.body.dataset.tab = a ? a.dataset.tab : ''; }
+let sumLast = null, sumOpen = false;
+{
+  const _mth = metricsToHtml;
+  metricsToHtml = function(items){ sumLast = items; return _mth.apply(this, arguments); };
+  const _rs = renderSummary;
+  renderSummary = function(){ sumLast = null; const r = _rs.apply(this, arguments); try{ dwTabSync(); sumFold(); }catch(e){ console.warn(e); } return r; };
+}
+function sumFold(){
+  const el = document.getElementById('summary'); if(!el) return;
+  const old = el.querySelector('.sum-more'); if(old) old.remove();
+  el.classList.remove('sum-fold', 'sum-open');
+  const kids = [...el.querySelectorAll(':scope > .summary-item')], items = sumLast || [];
+  if(kids.length <= 4 || kids.length !== items.length) return;
+  const tab = document.body.dataset.tab;
+  const isKey = tab === 'medical' ? (k => k === 'ancora' || k === 'detr' || /^dainvE_/.test(k)) : ((k, i) => i < 3);
+  let nk = 0; kids.forEach((d, i) => { const key = !!isKey(items[i].k, i); d.classList.toggle('sum-key', key); if(key) nk++; });
+  if(!nk) return;
+  el.classList.add('sum-fold'); el.classList.toggle('sum-open', sumOpen);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sum-more';
+  b.textContent = sumOpen ? 'Meno dati' : 'Altri dati (' + (kids.length - nk) + ')';
+  b.setAttribute('aria-expanded', String(sumOpen));
+  b.addEventListener('click', () => { sumOpen = !sumOpen; sumFold(); });
+  el.appendChild(b);
+}
+document.addEventListener('click', (e) => { if(e.target.closest && e.target.closest('.tab-btn, [data-jump-tab]')) setTimeout(dwTabSync, 0); });
+
+// -- cambio assicurazione: un pagatore cambia nome (ed email) da una data
+const pcOggi = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const pcFmt = (s) => { const p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; };
+{
+  const _ns = normalizeSettings;
+  normalizeSettings = function(raw){
+    const d = _ns.apply(this, arguments);
+    try{
+      const src = raw && Array.isArray(raw.pagatori) ? raw.pagatori : [];
+      (d.pagatori || []).forEach(p => {
+        const o = src.find(x => x && x.id === p.id), c = o && o.cambio;
+        if(c && /^\d{4}-\d{2}-\d{2}$/.test(c.dal || '') && String(c.nome || '').trim()) p.cambio = {dal: c.dal, nome: String(c.nome).trim().slice(0, 40), email: String(c.email || '').trim().slice(0, 120)};
+      });
+    }catch(e){ console.warn(e); }
+    return d;
+  };
+  const _pn = pnome;
+  pnome = function(m, p){
+    if(m && m.nomi && p && m.nomi[p.id]) return m.nomi[p.id];
+    const c = p && p.cambio;
+    if(c && m && (m.dataDocumento || '') >= c.dal) return c.nome;
+    return _pn.apply(this, arguments);
+  };
+}
+async function pcApply(){
+  const oggi = pcOggi(), fatti = [];
+  (settings.pagatori || []).forEach(p => {
+    const c = p.cambio; if(!c || c.dal > oggi) return;
+    medical = medical.map(m => (m.nomi && m.nomi[p.id]) || !(m.dataDocumento && m.dataDocumento < c.dal) ? m : {...m, nomi: {...(m.nomi || {}), [p.id]: p.nome}});
+    fatti.push(p.nome + ' → ' + c.nome);
+    p.nome = c.nome; if(c.email) p.email = c.email; delete p.cambio;
+  });
+  if(!fatti.length) return false;
+  await saveMedical(); await saveSettings();
+  try{ applySettings(); renderAll(); }catch(e){}
+  showNotice('Cambio assicurazione fatto: ' + fatti.join(', ') + '. Le spese precedenti tengono il nome di prima. Ricordati di aggiornare i massimali.', 'success');
+  return true;
+}
+{
+  const _ld = loadData;
+  loadData = async function(){ const r = await _ld.apply(this, arguments); try{ await pcApply(); }catch(e){ console.warn(e); } return r; };
+  const _sv = impSave;
+  impSave = async function(){
+    const D = impDraft;
+    if(D && Array.isArray(D.pagatori)){
+      const bad = D.pagatori.find(p => p.cambio && (!/^\d{4}-\d{2}-\d{2}$/.test(p.cambio.dal || '') || !String(p.cambio.nome || '').trim()));
+      if(bad){ showNotice('Cambio di «' + bad.nome + '»: scrivi la data e il nome della nuova assicurazione, oppure annulla il cambio.'); return; }
+    }
+    const r = await _sv.apply(this, arguments);
+    try{ await pcApply(); }catch(e){ console.warn(e); }
+    return r;
+  };
+  const _ri = renderImpostazioni;
+  renderImpostazioni = function(){
+    const r = _ri.apply(this, arguments);
+    try{
+      const V = impDraft || settings;
+      document.querySelectorAll('#panel-impostazioni .set-row').forEach(row => {
+        const up = row.querySelector('[data-pag-up]'); if(!up) return;
+        const i = +up.dataset.pagUp, p = V.pagatori[i]; if(!p || p.quota > 0) return;
+        const box = document.createElement('div'); box.className = 'pag-cambio';
+        const c = p.cambio;
+        if(!c) box.innerHTML = `<button type="button" class="btn ghost small" data-pc-open="${i}">Cambia assicurazione da una data…</button>`;
+        else {
+          const nuovo = escHtml(c.nome || 'la nuova'), dal = c.dal ? pcFmt(c.dal) : '…';
+          box.innerHTML = `<div class="pc-grid">
+            <div><label for="pc-dal-${i}">Dal giorno</label><input type="date" id="pc-dal-${i}" data-pc-dal="${i}" value="${escHtml(c.dal || '')}"></div>
+            <div><label for="pc-nome-${i}">Diventa</label><input type="text" id="pc-nome-${i}" data-pc-nome="${i}" value="${escHtml(c.nome || '')}" maxlength="40" placeholder="es. Assidai"></div>
+            <div><label for="pc-email-${i}">Email della nuova (facoltativa)</label><input type="email" id="pc-email-${i}" data-pc-email="${i}" value="${escHtml(c.email || '')}" maxlength="120"></div>
+          </div>
+          <p class="pc-note">Le spese con data dal ${dal} in poi saranno di «${nuovo}», quelle precedenti restano a «${escHtml(p.nome)}». Quel giorno il nome cambierà da solo. <button type="button" class="btn ghost small" data-pc-del="${i}">Annulla il cambio</button></p>`;
+        }
+        row.after(box);
+      });
+    }catch(e){ console.warn(e); }
+    return r;
+  };
+  const P = document.getElementById('panel-impostazioni');
+  P.addEventListener('click', (e) => {
+    const o = e.target.closest('[data-pc-open]'), d = e.target.closest('[data-pc-del]');
+    if(!o && !d) return;
+    const D = impEnsureDraft(), p = D.pagatori[+(o || d).dataset[o ? 'pcOpen' : 'pcDel']]; if(!p) return;
+    if(o) p.cambio = {dal: '', nome: '', email: ''}; else delete p.cambio;
+    impMarkDirty(); renderImpostazioni();
+    if(o) setTimeout(() => { const f = document.getElementById('pc-dal-' + o.dataset.pcOpen); if(f) f.focus(); }, 0);
+  });
+  P.addEventListener('input', (e) => {
+    const t = e.target, k = t.dataset.pcDal !== undefined ? 'dal' : (t.dataset.pcNome !== undefined ? 'nome' : (t.dataset.pcEmail !== undefined ? 'email' : ''));
+    if(!k) return;
+    const D = impEnsureDraft(), p = D.pagatori[+(t.dataset.pcDal || t.dataset.pcNome || t.dataset.pcEmail)]; if(!p) return;
+    p.cambio = {...(p.cambio || {}), [k]: t.value.trim()};
+    impMarkDirty();
+  });
+}
 
 onAuthStateChanged(auth, async (user) => {
   try{ if(user) localStorage.setItem('dw-logged', '1'); else localStorage.removeItem('dw-logged'); }catch(e){}
