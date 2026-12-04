@@ -1214,6 +1214,31 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
 .pag-cambio input{width:100%;box-sizing:border-box}
 .pag-cambio .pc-note{margin:6px 0 0;color:var(--ink-soft);font-size:12.5px}
 @media(max-width:640px){.pag-cambio{margin-left:0}.pag-cambio .pc-grid{grid-template-columns:1fr}}
+
+/* ===== ux24 Detrazioni: stima e scelte per mille ===== */
+.ds-box{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.ds-ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:0 0 12px}
+.ds-ctrl label{display:block;font-size:11.5px;color:var(--ink-soft);margin-bottom:3px}
+.ds-ctrl select,.ds-ctrl input{min-height:40px}
+.ds-tblw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.ds-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.ds-tbl th,.ds-tbl td{padding:9px 12px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.ds-tbl tr:first-child th{border-top:0;background:var(--paper,#F4F6FA);font-size:12px;color:var(--ink-soft);font-weight:700}
+.ds-tbl td.n,.ds-tbl th.n{text-align:right;white-space:nowrap}
+.ds-tbl .ds-r{color:var(--ink-soft);font-size:12.5px}
+.ds-tot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:12px 0 0;font-size:14px}
+.ds-tot b{font-size:22px}
+.ds-warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#FFF4E0;color:#7A4A00;font-size:13px}
+.ds-note{margin:8px 0 0;color:var(--ink-soft);font-size:12.5px}
+.ds-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ds-grid .ds-f label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:4px;font-weight:600}
+.ds-grid .ds-f select,.ds-grid .ds-f input{width:100%;box-sizing:border-box;min-height:40px}
+.ds-grid .ds-wide{grid-column:1/-1}
+.ds-badge{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#FDECEC;color:#B42318;white-space:nowrap}
+.ds-badge.doc{background:#EAF0FF;color:#1E40B0}
+.ds-badge.ok{background:#E3F4EA;color:#176B43}
+@media(max-width:760px){#detrazioni-body tr.row-linked td:first-child{box-shadow:none}#detrazioni-body tr.row-linked{box-shadow:inset 3px 0 0 var(--accent,#2F5BEA)}}
+@media(max-width:640px){.ds-grid{grid-template-columns:1fr}.ds-ctrl > div{flex:1 1 100%}.ds-ctrl select{width:100%}}
 </style>
 </head>
 <body>
@@ -1934,6 +1959,17 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
             <input id="ef-note" placeholder="opzionale">
           </div>
         </div>
+        <div class="form-row form-row-3">
+          <div class="field">
+            <label for="ef-pagamento">Pagato con</label>
+            <select id="ef-pagamento"><option value="">Non indicato</option><option value="tracciabile">Bonifico, carta o bancomat</option><option value="contanti">Contanti</option></select>
+          </div>
+          <div class="field span2">
+            <label for="efd-doc-nome">Documenti collegati</label>
+            <div id="efd-docs-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><input type="text" id="efd-doc-nome" placeholder="Nome (es. Ricevuta)" style="width:150px;"><input type="url" id="efd-doc-url" placeholder="Link al file (Drive o OneDrive)" style="flex:1;min-width:200px;"><button type="button" class="btn small ghost" data-detr-pick>📁 Scegli un file</button><button type="button" class="btn small ghost" id="efd-doc-add">+ Aggiungi</button></div>
+          </div>
+        </div>
       </div>
       <div class="form-actions">
         <button type="button" class="btn ghost" id="ef-cancel">Annulla</button>
@@ -1941,6 +1977,8 @@ tr.row-bozza{background:var(--gold-soft)}tr.row-bozza td{border-top:1px dashed #
       </div>
     </div>
 
+    <div class="form-section ds-box" id="detr-stima"><span hidden></span></div>
+    <div class="form-section ds-box" id="detr-scelte"><span hidden></span></div>
     <div class="form-section" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line);">
       <p class="form-section-title">🧾 Modulo per il commercialista</p>
       <p style="font-size:13px;color:var(--ink-soft);margin:0 0 12px;">
@@ -2769,12 +2807,7 @@ function renderMedicalHead(){
   const th = (k, l) => `<th data-sort-key="${k}">${l} <span class="sort-ind"></span></th>`;
   document.getElementById('medical-thead-row').innerHTML = '<th></th>' + th('richiedente','Chi') + th('descrizione','Prestazione') + th('dataDocumento','Data') + th('totale','Totale') + pags.map(p => th('pag:' + p.id, escHtml(p.nome))).join('') + th('residuo','Residuo') + th('stato','Stato pratica') + th('tipoDocumento','Tipo documento') + th('numeroDocumento','Numero documento') + th('note','Note') + th('modalita','Modalità') + '<th></th>';
 }
-function payerCellHtml(m, p){
-  const r = rimborsoDi(m, p.id);
-  if(r.stato === 'rifiutata') return `<span class="badge refused">Rifiutata</span>`;
-  if(r.stato === 'chiusa') return euro(r.pagato);
-  return `<span class="doc-ref">${STATI_RIMBORSO[r.stato].label === 'In attesa di risposta' ? 'In attesa' : 'Da inviare'}</span>`;
-}
+
 
 function renderMedical(){
   refreshMedicalFilterOptions();
@@ -3233,7 +3266,7 @@ function renderDetrazioni(){
       <td data-label="Intestatario">${escHtml(d.intestatario)}</td>
       <td data-label="Data">${d.data ? fmtDate(d.data) : '—'}</td>
       <td class="amount" data-label="Importo">${euro(d.importo)}</td>
-      <td data-label="Note">${escHtml(d.note || '—')}</td>
+      <td data-label="Note">${escHtml(d.note || '—')}${detrBadge(d)}</td>
       <td>
         <div class="row-actions">
           ${d.id === confirmingDetrazioneDeleteId ? `
@@ -3611,14 +3644,7 @@ function ncPersone(){
   return [...s].sort((a, b) => a.localeCompare(b));
 }
 function nomiCompletiHtml(){ return famCardHtml(); }
-function nomiCompletiHtmlOld(){
-  const l = ncPersone();
-  return `<div class="set-card">
-      <h3>Nomi completi</h3>
-      <p class="hint">Il nome per esteso di ogni persona, usato nei messaggi (per esempio la richiesta di impegnativa su WhatsApp). Le etichette brevi nell'app non cambiano. Per la firma dei messaggi si usa il nome del Profilo.</p>
-      ${l.length ? l.map(p => `<div class="set-row"><span style="min-width:90px;font-weight:600">${escHtml(p)}</span><input type="text" data-nc="${escHtml(p)}" value="${escHtml((settings.nomiCompleti || {})[p] || '')}" placeholder="es. ${escHtml(p)} Cognome" maxlength="60"></div>`).join('') : '<p class="doc-ref" style="margin:0">Nessuna persona ancora inserita.</p>'}
-    </div>`;
-}
+
 document.addEventListener('change', async (e) => {
   const t = e.target; if(!t.dataset || t.dataset.nc === undefined) return;
   if(!settings.nomiCompleti) settings.nomiCompleti = {};
@@ -5221,10 +5247,7 @@ const DW_ADMIN_MAIL = 'stefano.joppolo@gmail.com';
 function dwAdminNav(user){
   try{ const a = document.getElementById('nav-admin'); if(a) a.hidden = !(user && String(user.email || '').toLowerCase() === DW_ADMIN_MAIL); }catch(e){}
 }
-function dwAdminRow(){
-  try{ const u = auth.currentUser; if(!u || String(u.email || '').toLowerCase() !== DW_ADMIN_MAIL) return ''; }catch(e){ return ''; }
-  return stIt('🛠️', '#7C3AED', 'Pannello di gestione', 'Iscritti, richieste di assistenza e consumi di Firebase.', '<a class="btn small" href="admin.html" style="text-decoration:none">Apri</a>');
-}
+
 // ---- Supporto
 const SUPPORT_ENDPOINT = 'https://formspree.io/f/xpppevqe';   // se vuoto si apre l'email precompilata
 const SUPPORT_MAIL = 'stefano.joppolo@gmail.com';
@@ -6673,7 +6696,7 @@ const BIL_MESI_ENTRATE_KEYS = BIL_CSV_COLS.slice(5,17);
 const BIL_MESI_USCITE_KEYS = BIL_CSV_COLS.slice(17,29);
 const CONTR_CSV_COLS = ['id','tipo','controparte','riferimento','dataInizio','dataFine','dataDisdetta','canone','prezzoUnitario','unitaMisura','note','documenti'];
 const DOC_CSV_COLS = ['id','tipo','intestatario','numero','link','enteRilascio','dataRilascio','dataScadenza','note'];
-const DETR_CSV_COLS = ['id','categoria','intestatario','data','importo','note'];
+const DETR_CSV_COLS = ['id','categoria','intestatario','data','importo','note','pagamento','documenti'];
 
 function currentBackupCSV(){
   const recRows = recurring.map(p => REC_CSV_COLS.map(c => csvEscape(c === 'documenti' ? JSON.stringify(p.documenti || []) : c === 'ogni' ? (p.ogni ? JSON.stringify(p.ogni) : '') : (p[c] === undefined ? '' : p[c]))).join(','));
@@ -6695,7 +6718,7 @@ function currentBackupCSV(){
   }).join(','));
   const contrRows = contratti.map(c => CONTR_CSV_COLS.map(col => csvEscape(col === 'documenti' ? JSON.stringify(c.documenti || []) : c[col])).join(','));
   const docRows = documenti.map(d => DOC_CSV_COLS.map(col => csvEscape(d[col])).join(','));
-  const detrRows = detrazioni.map(d => DETR_CSV_COLS.map(col => csvEscape(d[col])).join(','));
+  const detrRows = detrazioni.map(d => DETR_CSV_COLS.map(col => csvEscape(col === 'documenti' ? JSON.stringify(d.documenti || []) : d[col])).join(','));
   return `### PAGAMENTI RICORRENTI\n${REC_CSV_COLS.join(',')}\n${recRows.join('\n')}\n\n### SPESE MEDICHE\n${MED_CSV_COLS.join(',')}\n${medRows.join('\n')}\n\n### BILANCIO ANNUALE\n${BIL_CSV_COLS.join(',')}\n${bilRows.join('\n')}\n\n### CONTRATTI A SCADENZA\n${CONTR_CSV_COLS.join(',')}\n${contrRows.join('\n')}\n\n### DOCUMENTI PERSONALI\n${DOC_CSV_COLS.join(',')}\n${docRows.join('\n')}\n\n### DETRAZIONI FISCALI\n${DETR_CSV_COLS.join(',')}\n${detrRows.join('\n')}\n\n### IMPOSTAZIONI\n${JSON.stringify(settings)}\n`;
 }
 
@@ -6873,7 +6896,9 @@ function parseBackupCSVCore(text){
       intestatario: raw.intestatario,
       data: raw.data || null,
       importo: parseFloat(raw.importo) || 0,
-      note: raw.note
+      note: raw.note,
+      pagamento: ['tracciabile', 'contanti'].includes(raw.pagamento) ? raw.pagamento : '',
+      documenti: (() => { try{ const a = JSON.parse(raw.documenti || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } })()
     };
   }) : [];
 
@@ -7336,6 +7361,8 @@ function resetDetrazioniForm(){
   document.getElementById('ef-data').value = '';
   document.getElementById('ef-importo').value = '';
   document.getElementById('ef-note').value = '';
+  document.getElementById('ef-pagamento').value = '';
+  try{ efdDocs.set([]); }catch(e){}
 }
 document.getElementById('toggle-detrazioni-form').addEventListener('click', () => {
   editingDetrazioneId = null;
@@ -7355,7 +7382,9 @@ document.getElementById('ef-save').addEventListener('click', async () => {
     id: editingDetrazioneId || uid(),
     categoria, intestatario, importo,
     data: document.getElementById('ef-data').value || null,
-    note: document.getElementById('ef-note').value.trim()
+    note: document.getElementById('ef-note').value.trim(),
+    pagamento: document.getElementById('ef-pagamento').value,
+    documenti: (efdDocs.flush(), efdDocs.get())
   };
   if(editingDetrazioneId){
     detrazioni = detrazioni.map(d => d.id===editingDetrazioneId ? entry : d);
@@ -7394,6 +7423,8 @@ document.getElementById('detrazioni-body').addEventListener('click', async (e) =
     document.getElementById('ef-data').value = item.data || '';
     document.getElementById('ef-importo').value = item.importo;
     document.getElementById('ef-note').value = item.note || '';
+    document.getElementById('ef-pagamento').value = item.pagamento || '';
+    efdDocs.set(item.documenti || []);
     detrazioniForm.classList.add('open');
     detrazioniForm.scrollIntoView({behavior:'smooth', block:'center'});
   }
@@ -9184,6 +9215,191 @@ async function pcApply(){
     p.cambio = {...(p.cambio || {}), [k]: t.value.trim()};
     impMarkDirty();
   });
+}
+
+
+// ===== ux24 Detrazioni: stima, pagamento tracciabile, documenti, scelte 8/5/2 per mille =====
+const efdDocs = mkDocEditor('efd');
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-detr-pick]'); if(!b) return;
+  const r = await drivePick(false);
+  if(r && r[0]){ document.getElementById('efd-doc-url').value = r[0].url; const n = document.getElementById('efd-doc-nome'); if(!n.value.trim()) n.value = (r[0].name || 'Documento').replace(/\.[a-z0-9]{2,4}$/i, ''); showNotice('Collegato: ' + (r[0].name || 'file'), 'success'); }
+});
+// regole principali (730/2026): percentuale, franchigia, tetti
+const DR_RULES = [
+  {k:'san', re:/sanitar|farmac|medic|dentist|visit|ottic|occhial|fisioter|analisi|ticket/i, nome:'Spese sanitarie', pct:19, fr:129.11, fuori:true, txt:'19% oltre 129,11 €', san:true},
+  {k:'vet', re:/veterinar/i, nome:'Spese veterinarie', pct:19, fr:129.11, max:550, txt:'19% tra 129,11 e 550 €'},
+  {k:'mut', re:/mutuo|interessi/i, nome:'Interessi mutuo prima casa', pct:19, max:4000, fuori:true, txt:'19% fino a 4.000 €', nota:'Fuori dal tetto per redditi alti solo se il mutuo è stipulato entro il 2024.'},
+  {k:'scu', re:/scuol|scolastic|istruzion/i, nome:'Spese scolastiche', pct:19, maxPer:1000, txt:'19% fino a 1.000 € per studente'},
+  {k:'uni', re:/universit/i, nome:'Spese universitarie', pct:19, txt:'19% (atenei non statali: limiti ministeriali)'},
+  {k:'spo', re:/sport|palestr|piscin/i, nome:'Attività sportive figli', pct:19, maxPer:210, txt:'19% fino a 210 € per ragazzo (5–18 anni)'},
+  {k:'nid', re:/asilo|nido/i, nome:'Asilo nido', pct:19, maxPer:632, txt:'19% fino a 632 € per figlio'},
+  {k:'ass', re:/assicuraz/i, nome:'Assicurazioni vita/infortuni', pct:19, max:530, txt:'19% fino a 530 €'},
+  {k:'fun', re:/funebr|funeral/i, nome:'Spese funebri', pct:19, maxPer:1550, txt:'19% fino a 1.550 € per evento'},
+  {k:'tra', re:/trasport|abbonamento (bus|tram|treno|metro)/i, nome:'Trasporto pubblico', pct:19, max:250, txt:'19% fino a 250 €'},
+  {k:'ris', re:/ristruttur|edilizi|ecobonus|sismabonus|bonus mobili/i, nome:'Lavori in casa', pct:50, rate:10, fuori:true, txt:'50% prima casa (36% altre), in 10 anni', nota:'Mostrata la prima delle 10 rate annue. Per le seconde case la percentuale è 36%.'},
+  {k:'ero', re:/erogazion|liberal|donazion|onlus|beneficenz/i, nome:'Erogazioni liberali', pct:30, txt:'30% (35% organizzazioni di volontariato)'}
+];
+const DR_GEN = {k:'gen', nome:'Altre spese', pct:19, txt:'stimata al 19%: verifica la regola', gen:true};
+const drRule = (cat) => DR_RULES.find(r => r.re.test(cat || '')) || DR_GEN;
+const DR_FASCE = {'': 'fino a 75.000 €', '75': 'da 75.000 a 100.000 €', '100': 'oltre 100.000 €'};
+const DR_COEF = [0.5, 0.7, 0.85, 1];
+let drAnno = '', drChi = '';
+function detrBadge(d){
+  let h = '';
+  if(d.pagamento === 'contanti') h += drRule(d.categoria).san ? '<span class="ds-badge" title="In contanti sono detraibili solo farmaci, dispositivi medici e prestazioni in strutture pubbliche o accreditate">contanti: verifica</span>' : '<span class="ds-badge" title="Pagata in contanti: per questa spesa la detrazione non spetta">contanti: non detraibile</span>';
+  if(d.documenti && d.documenti.length) h += `<span class="ds-badge doc">📎 ${d.documenti.length}</span>`;
+  return h;
+}
+function drFisco(p){ const f = (settings.fisco && settings.fisco[p]) || {}; return {fascia: ['75', '100'].includes(f.fascia) ? f.fascia : '', figli: Math.max(0, Math.min(3, +f.figli || 0))}; }
+function drCalcola(rows, persona){
+  const gruppi = {}, esclusi = [];
+  rows.forEach(d => {
+    const r = drRule(d.categoria);
+    if(d.pagamento === 'contanti' && !r.san){ esclusi.push(d); return; }
+    const g = gruppi[r.k] || (gruppi[r.k] = {r, spesa: 0, per: {}, cats: new Set()});
+    const v = Number(d.importo) || 0; g.spesa += v; g.cats.add(d.categoria);
+    const chi = (d.intestatario || '').trim(); g.per[chi] = (g.per[chi] || 0) + v;
+  });
+  const out = Object.values(gruppi).map(g => {
+    const r = g.r; let base;
+    if(r.maxPer) base = Object.values(g.per).reduce((s, v) => s + Math.min(v, r.maxPer), 0);
+    else base = r.max ? Math.min(g.spesa, r.max) : g.spesa;
+    if(r.fr) base = Math.max(0, base - r.fr);
+    let det = base * r.pct / 100; if(r.rate) det /= r.rate;
+    return {...g, base, det};
+  }).sort((a, b) => b.det - a.det);
+  let tetto = null;
+  if(persona){
+    const f = drFisco(persona);
+    if(f.fascia){
+      const limite = (f.fascia === '75' ? 14000 : 8000) * DR_COEF[f.figli];
+      const dentro = out.filter(g => !g.r.fuori), oneri = dentro.reduce((s, g) => s + g.base, 0);
+      tetto = {limite, oneri, supera: oneri > limite};
+      if(tetto.supera){ const k = limite / oneri; dentro.forEach(g => { g.det *= k; g.ridotta = true; }); }
+    }
+  }
+  return {gruppi: out, tot: out.reduce((s, g) => s + g.det, 0), esclusi, tetto};
+}
+function drRenderStima(){
+  const el = document.getElementById('detr-stima'); if(!el) return;
+  const all = detrAllList();
+  const anni = [...new Set(all.map(d => (d.data || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+  const yNow = String(new Date().getFullYear()); if(!anni.includes(yNow)) anni.unshift(yNow);
+  const fa = document.getElementById('detrazioni-filter-anno');
+  if(!drAnno || !anni.includes(drAnno)) drAnno = (fa && fa.value && anni.includes(fa.value)) ? fa.value : yNow;
+  const persone = [...new Set(all.filter(d => (d.data || '').slice(0, 4) === drAnno).map(d => (d.intestatario || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
+  if(drChi && !persone.includes(drChi)) drChi = '';
+  const rows = all.filter(d => (d.data || '').slice(0, 4) === drAnno && (!drChi || (d.intestatario || '').trim() === drChi));
+  const R = drCalcola(rows, drChi), f = drChi ? drFisco(drChi) : null;
+  const opt = (v, l, s) => `<option value="${escHtml(v)}"${v === s ? ' selected' : ''}>${escHtml(l)}</option>`;
+  let h = `<p class="form-section-title">💶 Quanto ti torna indietro (stima)</p>
+    <div class="ds-ctrl">
+      <div><label for="ds-anno">Spese dell'anno</label><select id="ds-anno" data-ds="anno">${anni.map(a => opt(a, a, drAnno)).join('')}</select></div>
+      <div><label for="ds-chi">Di chi</label><select id="ds-chi" data-ds="chi">${opt('', 'Tutta la famiglia', drChi)}${persone.map(p => opt(p, p, drChi)).join('')}</select></div>
+      ${drChi ? `<div><label for="ds-fascia">Reddito di ${escHtml(drChi)}</label><select id="ds-fascia" data-ds="fascia">${['', '75', '100'].map(k => opt(k, DR_FASCE[k], f.fascia)).join('')}</select></div>
+      <div><label for="ds-figli">Figli a carico</label><select id="ds-figli" data-ds="figli">${[0, 1, 2, 3].map(n => opt(String(n), n === 3 ? '3 o più (o con disabilità)' : String(n), String(f.figli))).join('')}</select></div>` : ''}
+    </div>`;
+  if(!R.gruppi.length) h += `<p class="ds-note">Nessuna spesa detraibile nel ${escHtml(drAnno)}${drChi ? ' per ' + escHtml(drChi) : ''}.${!detrSanOn() && medical.length ? ' Per contare le spese mediche concluse, spunta «Includi le spese sanitarie» qui sopra.' : ''}</p>`;
+  else {
+    h += `<div class="ds-tblw"><table class="ds-tbl"><tr><th>Voce</th><th class="n">Spesa</th><th>Regola</th><th class="n">Detrazione</th></tr>`
+      + R.gruppi.map(g => `<tr><td>${escHtml(g.r.gen ? [...g.cats].join(', ') : g.r.nome)}${g.r.gen ? '<div class="ds-r">' + escHtml(g.r.nome) + '</div>' : ''}</td><td class="n">${euro(g.spesa)}</td><td class="ds-r">${escHtml(g.r.txt)}${g.ridotta ? ' · ridotta dal tetto' : ''}${g.r.nota ? '<br>' + escHtml(g.r.nota) : ''}</td><td class="n"><b>${euro(g.det)}</b></td></tr>`).join('')
+      + `</table></div><p class="ds-tot"><span>Detrazione stimata ${escHtml(drAnno)}${drChi ? ' · ' + escHtml(drChi) : ''}:</span><b>${euro(R.tot)}</b></p>`;
+  }
+  if(R.tetto && R.tetto.supera) h += `<p class="ds-warn">Con un reddito ${escHtml(DR_FASCE[f.fascia])} le spese detraibili (escluse sanitarie, mutui fino al 2024 e lavori in casa) non possono superare ${euro(R.tetto.limite)}: ne hai ${euro(R.tetto.oneri)}. Nella dichiarazione scegli tu quali usare; qui la stima le riduce in proporzione.</p>`;
+  else if(R.tetto) h += `<p class="ds-note">Tetto per il tuo reddito: ${euro(R.tetto.limite)} di spese (sei a ${euro(R.tetto.oneri)}).</p>`;
+  if(R.esclusi.length) h += `<p class="ds-warn">${R.esclusi.length === 1 ? '1 spesa pagata' : R.esclusi.length + ' spese pagate'} in contanti non ${R.esclusi.length === 1 ? 'è contata' : 'sono contate'} (${euro(R.esclusi.reduce((s, d) => s + (Number(d.importo) || 0), 0))}): per queste voci la detrazione richiede bonifico, carta o bancomat.</p>`;
+  if(!drChi && R.gruppi.length) h += `<p class="ds-note">La franchigia di 129,11 € e i tetti valgono per chi presenta la dichiarazione: scegli la persona in «Di chi» per una stima più precisa. Le spese dei figli a carico vanno a chi le paga.</p>`;
+  h += `<p class="ds-note">Stima indicativa per preparare il 730. Oltre 120.000 € di reddito alcune detrazioni al 19% si riducono ancora. Per i casi particolari senti il commercialista o il CAF.</p>`;
+  el.innerHTML = h;
+}
+// ---- scelte 8, 5 e 2 per mille
+const DS_OTTO = ['Stato', 'Chiesa cattolica', 'Unione Chiese cristiane avventiste del 7° giorno', 'Assemblee di Dio in Italia', 'Chiesa Evangelica Valdese (Unione Chiese metodiste e valdesi)', 'Chiesa Evangelica Luterana in Italia', 'Unione Comunità Ebraiche Italiane', 'Sacra Arcidiocesi ortodossa d\'Italia ed Esarcato per l\'Europa Meridionale', 'Chiesa Apostolica in Italia', 'Unione Cristiana Evangelica Battista d\'Italia', 'Unione Buddhista Italiana', 'Unione Induista Italiana', 'Istituto Buddista Italiano Soka Gakkai', 'Chiesa d\'Inghilterra'];
+const DS_CINQUE = ['Enti del Terzo settore (volontariato, associazioni, ONLUS)', 'Ricerca scientifica e università', 'Ricerca sanitaria', 'Attività sociali del comune di residenza', 'Associazioni sportive dilettantistiche', 'Beni culturali e paesaggistici', 'Aree protette'];
+let dsAnno = '', dsChi = '', dsDue = false, dsTimer = null;
+const dsAnnoDef = () => { const d = new Date(); return String(d.getFullYear() + (d.getMonth() >= 10 ? 1 : 0)); };
+function dsPersone(){ const s = new Set((settings.elenchi && settings.elenchi.persone) || []); detrazioni.forEach(d => d.intestatario && s.add(d.intestatario.trim())); return [...s].filter(Boolean); }
+function dsGet(a, p){ return ((settings.scelte || {})[a] || {})[p] || {}; }
+function dsSet(a, p, v){ settings.scelte = settings.scelte || {}; settings.scelte[a] = settings.scelte[a] || {}; settings.scelte[a][p] = v; clearTimeout(dsTimer); dsTimer = setTimeout(() => { saveSettings().catch(e => showNotice('Salvataggio non riuscito: ' + (e.message || e))); }, 600); }
+function drRenderScelte(){
+  const el = document.getElementById('detr-scelte'); if(!el) return;
+  const persone = dsPersone();
+  if(!dsAnno) dsAnno = dsAnnoDef();
+  if(!dsChi || !persone.includes(dsChi)) dsChi = persone[0] || '';
+  const y = +dsAnno, anni = [y + 1, y, y - 1, y - 2].map(String).filter((v, i, a) => a.indexOf(v) === i);
+  if(!anni.includes(dsAnnoDef())) anni.unshift(dsAnnoDef());
+  const s = dsGet(dsAnno, dsChi), prev = dsGet(String(+dsAnno - 1), dsChi);
+  const opt = (v, l, cur) => `<option value="${escHtml(v)}"${v === cur ? ' selected' : ''}>${escHtml(l)}</option>`;
+  const showDue = dsDue || !!s.due;
+  let h = `<p class="form-section-title">✍️ Scelte 8, 5 e 2 per mille</p>
+    <p class="ds-note" style="margin:0 0 12px">Si indicano nel 730 (o nel modello Redditi). Non costano nulla: è una parte delle imposte già dovute. Qui le ricordi di anno in anno.</p>`;
+  if(!persone.length){ el.innerHTML = h + '<p class="ds-note">Aggiungi le persone della famiglia in Impostazioni → Famiglia.</p>'; return; }
+  h += `<div class="ds-ctrl">
+      <div><label for="ds-s-anno">Dichiarazione del</label><select id="ds-s-anno" data-dss="anno">${[...new Set(anni)].sort().reverse().map(a => opt(a, a + ' (redditi ' + (+a - 1) + ')', dsAnno)).join('')}</select></div>
+      <div><label for="ds-s-chi">Persona</label><select id="ds-s-chi" data-dss="chi">${persone.map(p => opt(p, p, dsChi)).join('')}</select></div>
+      ${(prev.otto || prev.cinque || prev.due) && !(s.otto || s.cinque || s.due) ? `<div><button type="button" class="btn ghost small" data-dss-copia>Copia dall'anno prima</button></div>` : ''}
+    </div>
+    <div class="ds-grid">
+      <div class="ds-f"><label for="ds-otto">8 per mille</label><select id="ds-otto" data-dsf="otto">${opt('', 'Nessuna scelta', s.otto || '')}${DS_OTTO.map(o => opt(o, o, s.otto || '')).join('')}</select></div>
+      <div class="ds-f"><label for="ds-cinque">5 per mille: finalità</label><select id="ds-cinque" data-dsf="cinque">${opt('', 'Nessuna scelta', s.cinque || '')}${DS_CINQUE.map(o => opt(o, o, s.cinque || '')).join('')}</select></div>
+      <div class="ds-f"><label for="ds-ente">5 per mille: ente (facoltativo)</label><input id="ds-ente" data-dsf="ente" value="${escHtml(s.ente || '')}" maxlength="80" placeholder="es. associazione, fondazione"></div>
+      <div class="ds-f"><label for="ds-cf">Codice fiscale dell'ente</label><input id="ds-cf" data-dsf="cf" value="${escHtml(s.cf || '')}" maxlength="16" inputmode="numeric" placeholder="11 cifre"></div>
+      ${showDue ? `<div class="ds-f ds-wide"><label for="ds-due">2 per mille: partito politico</label><input id="ds-due" data-dsf="due" value="${escHtml(s.due || '')}" maxlength="80" placeholder="nome del partito (facoltativo)"></div>` : `<div class="ds-wide"><button type="button" class="btn ghost small" data-dss-due>Aggiungi il 2 per mille</button></div>`}
+      <div class="ds-wide"><label style="display:flex;gap:8px;align-items:center;font-size:13.5px;min-height:40px"><input type="checkbox" data-dsf="fatto"${s.fatto ? ' checked' : ''}> Scelte già inserite nella dichiarazione del ${escHtml(dsAnno)}</label></div>
+    </div>
+    <p class="ds-note">Scadenze di solito: 30 settembre per il 730, 31 ottobre per il modello Redditi. Se non scegli il 2 per mille, la quota resta allo Stato.</p>`;
+  el.innerHTML = h;
+}
+{
+  const P = document.getElementById('panel-detrazioni');
+  P.addEventListener('change', (e) => {
+    const t = e.target;
+    if(t.dataset.ds){
+      const k = t.dataset.ds;
+      if(k === 'anno') drAnno = t.value; else if(k === 'chi') drChi = t.value;
+      else if(drChi){ settings.fisco = settings.fisco || {}; const f = drFisco(drChi); f[k] = k === 'figli' ? +t.value : t.value; settings.fisco[drChi] = f; saveSettings().catch(() => {}); }
+      drRenderStima(); return;
+    }
+    if(t.dataset.dss){ if(t.dataset.dss === 'anno') dsAnno = t.value; else dsChi = t.value; drRenderScelte(); return; }
+    if(t.dataset.dsf){ const s = {...dsGet(dsAnno, dsChi)}; const k = t.dataset.dsf; s[k] = k === 'fatto' ? t.checked : t.value.trim(); if(k === 'cf') s.cf = s.cf.toUpperCase(); dsSet(dsAnno, dsChi, s); if(k === 'cinque' || k === 'otto' || k === 'fatto') drRenderScelte(); }
+  });
+  P.addEventListener('click', (e) => {
+    if(e.target.closest('[data-dss-copia]')){ const p = dsGet(String(+dsAnno - 1), dsChi); dsSet(dsAnno, dsChi, {otto: p.otto || '', cinque: p.cinque || '', ente: p.ente || '', cf: p.cf || '', due: p.due || ''}); drRenderScelte(); showNotice('Scelte copiate dall\'anno prima.', 'success'); }
+    if(e.target.closest('[data-dss-due]')){ dsDue = true; drRenderScelte(); const f = document.getElementById('ds-due'); if(f) f.focus(); }
+  });
+  const _rd = renderDetrazioni;
+  renderDetrazioni = function(){ const r = _rd.apply(this, arguments); try{ drRenderStima(); drRenderScelte(); }catch(err){ console.warn(err); } return r; };
+  const _ns = normalizeSettings;
+  normalizeSettings = function(raw){
+    const d = _ns.apply(this, arguments);
+    try{
+      const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+      if(raw && raw.scelte && typeof raw.scelte === 'object'){
+        const sc = {};
+        Object.keys(raw.scelte).filter(a => /^\d{4}$/.test(a)).forEach(a => { const y = raw.scelte[a]; if(!y || typeof y !== 'object') return; sc[a] = {};
+          Object.keys(y).slice(0, 20).forEach(p => { const v = y[p] || {}; sc[a][str(p, 60)] = {otto: str(v.otto, 120), cinque: str(v.cinque, 120), ente: str(v.ente, 80), cf: str(v.cf, 16), due: str(v.due, 80), fatto: !!v.fatto}; }); });
+        d.scelte = sc;
+      }
+      if(raw && raw.fisco && typeof raw.fisco === 'object'){
+        const fi = {}; Object.keys(raw.fisco).slice(0, 20).forEach(p => { const v = raw.fisco[p] || {}; fi[str(p, 60)] = {fascia: ['75', '100'].includes(v.fascia) ? v.fascia : '', figli: Math.max(0, Math.min(3, +v.figli || 0))}; });
+        d.fisco = fi;
+      }
+    }catch(err){ console.warn(err); }
+    return d;
+  };
+  // promemoria a settembre: scelte da mettere nel 730
+  const _bu = buildUrgentItems;
+  buildUrgentItems = function(){
+    const items = _bu.apply(this, arguments);
+    try{
+      const on = settings.moduli && settings.moduli.detrazioni && settings.moduli.detrazioni.on;
+      const now = new Date(), y = String(now.getFullYear()), sc = (settings.scelte || {})[y] || {};
+      const scad = y + '-09-30', g = daysUntil(scad);
+      const conScelte = Object.keys(sc).filter(p => sc[p].otto || sc[p].cinque || sc[p].due);
+      if(on && g >= 0 && g <= 30 && conScelte.some(p => !sc[p].fatto)) items.push({icona: ICONA_DETRAZIONI, label: 'Scelte 8, 5 e 2 per mille da inserire nel 730', giorni: g, tab: 'detrazioni'});
+    }catch(err){ console.warn(err); }
+    return items;
+  };
 }
 
 onAuthStateChanged(auth, async (user) => {
